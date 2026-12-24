@@ -512,6 +512,16 @@
   <script>
     const SLOTS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','24:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00'];
     const TIME_BLOCKS = [SLOTS.slice(0,6), SLOTS.slice(6,12), SLOTS.slice(12,18), SLOTS.slice(18,24)];
+    const STAFF_NAMES = {
+  'NUR-101': 'Priya Patel',
+  'NUR-102': 'Kiran Desai'
+};
+
+function formatStaffLabel(userId) {
+  if (!userId) return '—';
+  const name = STAFF_NAMES[userId];
+  return name ? `${userId} — ${name}` : userId;
+}
 
     function formatSlotAmPm(slot) {
       const [hStr, mStr = '00'] = String(slot).split(':');
@@ -817,7 +827,7 @@ function getSlotStatusIcon(idx, lockedCount) {
       if (!visibleSlots.length) { head.innerHTML = ''; body.innerHTML = ''; emptyMsg.classList.remove('hidden'); return; }
       emptyMsg.classList.add('hidden');
       head.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${visibleSlots.map(s => `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(SLOTS.indexOf(s), rec.vLockedCount)}</th>`).join('')}</tr>`;
-      const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
+      const rows = [{ key: 'staff', label: 'STAFF ID / NAME' }, ...activeFields.map(f => ({ key: f.key, label: f.label }))];
       body.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${visibleSlots.map(slot => `<td class="locked-cell">${(rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
     }
 
@@ -1069,7 +1079,7 @@ function getSlotStatusIcon(idx, lockedCount) {
       const idx = rec.vLockedCount; if (idx >= SLOTS.length) return;
       const slot = SLOTS[idx];
       const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
-      const blanks = [], rowObj = { staff: session.userId };
+      const blanks = [], rowObj = { staff: formatStaffLabel(session.userId) };
       activeFields.forEach(f => { const v = document.getElementById(`vField_${f.key}`).value.trim(); if (!v) blanks.push(f.label); rowObj[f.key] = v; });
       if (!confirmBlankFields(blanks)) return;
       rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;

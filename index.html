@@ -1066,9 +1066,10 @@ function getSlotStatusIcon(idx, lockedCount) {
 
     function login() {
       if (!demoMode.checked && !apiUrl.value.trim()) { loginMsg.classList.remove('hidden'); loginMsg.textContent = 'URL નાખો.'; return; }
-      session = { userId: userId.value.trim() || 'NUR-101', role: demoRole.value, shift: shiftType.value };
+      const userNameVal = (document.getElementById('userName')?.value || '').trim();
+session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, role: demoRole.value, shift: shiftType.value };
       loginCard.classList.add('hidden'); appCard.classList.remove('hidden'); sessionBar.classList.remove('hidden');
-      userBadge.textContent = `${session.userId} (${session.role} | ${session.shift})`;
+      userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
       syncUI();
       if (session.role !== 'Admin') switchTab('vitals', document.getElementById('tabBtn-vitals'));
     }
@@ -1082,7 +1083,7 @@ function getSlotStatusIcon(idx, lockedCount) {
       const idx = rec.vLockedCount; if (idx >= SLOTS.length) return;
       const slot = SLOTS[idx];
       const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
-      const blanks = [], rowObj = { staff: formatStaffLabel(session.userId) };
+      const blanks = [], rowObj = { staff: formatStaffLabel(session.userId, session.userName) };
       activeFields.forEach(f => { const v = document.getElementById(`vField_${f.key}`).value.trim(); if (!v) blanks.push(f.label); rowObj[f.key] = v; });
       if (!confirmBlankFields(blanks)) return;
       rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;
@@ -1114,7 +1115,7 @@ function getSlotStatusIcon(idx, lockedCount) {
     function saveDrugEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);
-      rec.drugs.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), drug: drugName.value.trim(), route: drugRoute.value.trim(), dose: drugDose.value.trim(), sched: drugTime.value.trim(), lines: linesInfo.value.trim(), staff: session.userId });
+      rec.drugs.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), drug: drugName.value.trim(), route: drugRoute.value.trim(), dose: drugDose.value.trim(), sched: drugTime.value.trim(), lines: linesInfo.value.trim(), staff: formatStaffLabel(session.userId, session.userName)
       saveStore(st); syncUI();
     }
 
@@ -1128,7 +1129,7 @@ function getSlotStatusIcon(idx, lockedCount) {
     function submitHandover() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);
-      rec.handovers.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), shift: session.shift, from: session.userId, to: handoverTo.value.trim() || '—', remark: handoverRemark.value.trim() || '—' });
+      rec.handovers.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), shift: session.shift, from: formatStaffLabel(session.userId, session.userName), to: handoverTo.value.trim() || '—', remark: handoverRemark.value.trim() || '—' });
       saveStore(st); syncUI();
     }
   </script>

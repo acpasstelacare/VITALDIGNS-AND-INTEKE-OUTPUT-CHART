@@ -606,7 +606,49 @@ function getSlotStatusIcon(idx, lockedCount) {
       { key: 'insulin', label: 'INSULIN', placeholder: '4U', defaultOn: false },
       { key: 'ag', label: 'AG', placeholder: '', defaultOn: false }
     ];
+const VITAL_UNIT_CONFIG = {
+  temp: { type: 'unit', unit: 'F', placeholder: '98.6' },
+  hr_pulse: { type: 'unit', unit: 'HRIM', placeholder: '84' },
+  bp: { type: 'bp_pair', sep: '/', sysPlaceholder: '120', diaPlaceholder: '80' },
+  total_rr: { type: 'unit', unit: 'BPM', placeholder: '18' },
+  spo2: { type: 'unit', unit: '%', placeholder: '98' },
+  bagging_suction_physio: { type: 'checkbox', doneText: 'DONE' },
+  pt_position: { type: 'checkbox', doneText: 'DONE' },
+  gcs_evm: { type: 'text', unit: '', placeholder: 'E4V5M6' },
+  rbs: { type: 'unit', unit: 'MG/DL', placeholder: '140' },
+  insulin: { type: 'unit', unit: 'UNIT', placeholder: '4' },
+  ag: { type: 'unit', unit: 'CM', placeholder: '24' }
+};
 
+function formatVitalValue(key, rawVal) {
+  const cfg = VITAL_UNIT_CONFIG[key];
+  if (!cfg) return String(rawVal ?? '').trim();
+
+  if (cfg.type === 'checkbox') {
+    if (typeof rawVal === 'boolean') return rawVal ? cfg.doneText : '';
+    const s = String(rawVal ?? '').trim().toUpperCase();
+    return (s === 'DONE' || s === 'TRUE' || s === '1') ? cfg.doneText : '';
+  }
+
+  if (cfg.type === 'bp_pair') {
+    if (rawVal && typeof rawVal === 'object') {
+      const sys = String(rawVal.sys ?? '').trim();
+      const dia = String(rawVal.dia ?? '').trim();
+      if (!sys && !dia) return '';
+      return `${sys || '—'}/${dia || '—'}`;
+    }
+    return String(rawVal ?? '').trim();
+  }
+
+  const val = String(rawVal ?? '').trim();
+  if (!val) return '';
+  if (!cfg.unit) return val;
+
+  const upperVal = val.toUpperCase();
+  const upperUnit = cfg.unit.toUpperCase();
+  if (upperVal.endsWith(' ' + upperUnit) || upperVal.endsWith(upperUnit)) return val;
+  return `${val} ${cfg.unit}`;
+}
     const DEFAULT_IO_IN = [
       { key: 'iv1', label: 'IV 1' },
       { key: 'iv2', label: 'IV 2' },
@@ -832,8 +874,28 @@ function getSlotStatusIcon(idx, lockedCount) {
       const allFields = getAllVitalFieldsForPatient(pt);
       const activeFields = allFields.filter(f => pt.fields.includes(f.key));
       document.getElementById('dynamicVitalsInputs').innerHTML =
-        `<div><label>Hour Slot</label><select id="vSlot"></select></div>` +
-        activeFields.map(f => `<div><label>${f.label}</label><input id="vField_${f.key}" placeholder="${f.placeholder}" /></div>`).join('');
+      `<div><label>Hour Slot</label><select id="vSlot"></select></div>` +
+      activeFields.map(f => {
+        const cfg = VITAL_UNIT_CONFIG[f.key];
+        if (cfg && cfg.type === 'bp_pair') {
+          return `<div>
+            <label>${f.label} (MAX / MIN)</label>
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center">
+              <input id="vField_${f.key}_sys" type="number" placeholder="${cfg.sysPlaceholder}" />
+              <span style="font-weight:700">/</span>
+              <input id="vField_${f.key}_dia" type="number" placeholder="${cfg.diaPlaceholder}" />
+            </div>
+          </div>`;
+        }
+        if (cfg && cfg.type === 'checkbox') {
+          return `<label class="check-pill" style="margin-top:18px">
+            <input id="vField_${f.key}" type="checkbox" />
+            <span>${f.label} (${cfg.doneText})</span>
+          </label>`;
+        }
+        const suffix = cfg && cfg.unit ? ` (${cfg.unit})` : '';
+        return `<div><label>${f.label}${suffix}</label><input id="vField_${f.key}" placeholder="${f.placeholder}" /></div>`;
+      }).join('');
 
       const blockSlots = TIME_BLOCKS[activeVitalsBlock] || TIME_BLOCKS[0];
       const visibleSlots = blockSlots.filter(slot => {
@@ -849,7 +911,7 @@ function getSlotStatusIcon(idx, lockedCount) {
       emptyMsg.classList.add('hidden');
 const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleSlots.map(s => { const raw = String((rec.vitals[s] && rec.vitals[s].staff) || '—').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); const idMatch = raw.match(/\b([A-Z]{2,}-\d+)\b/i); const idPart = idMatch ? idMatch[1].toUpperCase() : ''; const namePart = (idPart ? raw.replace(idMatch[0], '') : raw).replace(/^[\s|—-]+|[\s|—-]+$/g, '').trim(); const fullText = [idPart, namePart].filter(Boolean).join(' — ') || '—'; const safeText = fullText.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); const cell = idPart && namePart ? `<strong>${idPart}</strong><span class="staff-name-sub">${namePart}</span>` : `<strong>${fullText}</strong>`; return `<th title="${safeText}" onclick="showStaffInfo('${safeText}')" style="cursor:pointer">${cell}</th>`; }).join('')}</tr>`; const slotHeadHtml = `<tr><th class="sticky-col">PARAMETER</th>${visibleSlots.map(s => `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(SLOTS.indexOf(s), rec.vLockedCount)}</th>`).join('')}</tr>`; head.innerHTML = staffHeadHtml + slotHeadHtml;
   const rows = activeFields.map(f => ({ key: f.key, label: f.label }));
-      body.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${visibleSlots.map(slot => `<td class="locked-cell">${(rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
+     formatVitalValue(r.key, rec.vitals[slot] && rec.vitals[slot][r.key])
     }
 
     function buildDynamicIOUI(pt, rec) {
@@ -952,7 +1014,7 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       } else {
         repVitalsHead.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${lockedSlots.map(s => `<th>${formatSlotAmPm(s)}</th>`).join('')}</tr>`;
         const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
-        repVitalsBody.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot => `<td class="locked-cell">${(rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
+        repVitalsBody.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot => `<td class="locked-cell">${formatVitalValue(r.key, rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
       }
 
       repDrugsTable.querySelector('tbody').innerHTML = (rec.drugs || []).length
@@ -1101,7 +1163,27 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
       const idx = rec.vLockedCount; if (idx >= SLOTS.length) return;
       const slot = SLOTS[idx];
       const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
-      const blanks = [], rowObj = { staff: formatStaffLabel(session.userId, session.userName) };
+      activeFields.forEach(f => {
+  const cfg = VITAL_UNIT_CONFIG[f.key];
+  let formatted = '';
+
+  if (cfg && cfg.type === 'bp_pair') {
+    const sys = document.getElementById(`vField_${f.key}_sys`).value.trim();
+    const dia = document.getElementById(`vField_${f.key}_dia`).value.trim();
+    if (!sys || !dia) blanks.push(`${f.label} (MAX/MIN)`);
+    formatted = (sys || dia) ? `${sys || '—'}/${dia || '—'}` : '';
+  } else if (cfg && cfg.type === 'checkbox') {
+    const checked = document.getElementById(`vField_${f.key}`).checked;
+    if (!checked) blanks.push(f.label);
+    formatted = checked ? cfg.doneText : '';
+  } else {
+    const v = document.getElementById(`vField_${f.key}`).value.trim();
+    if (!v) blanks.push(f.label);
+    formatted = formatVitalValue(f.key, v);
+  }
+
+  rowObj[f.key] = formatted;
+});
       activeFields.forEach(f => { const v = document.getElementById(`vField_${f.key}`).value.trim(); if (!v) blanks.push(f.label); rowObj[f.key] = v; });
       if (!confirmBlankFields(blanks)) return;
       rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;

@@ -519,9 +519,9 @@
 };
 
 function formatStaffLabel(userId) {
-  if (!userId) return '—';
+  if (!userId) return '-';
   const name = STAFF_NAMES[userId];
-  return name ? `${userId} — ${name}` : userId;
+  return name ? `${userId}\n${name}` : userId;
 }
 
     function formatSlotAmPm(slot) {

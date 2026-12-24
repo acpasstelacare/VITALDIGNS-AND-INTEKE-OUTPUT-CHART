@@ -189,7 +189,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     .toggle-row input { width: auto; }
 
     @media (max-width: 600px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
       .cal-cell { min-height: 62px; padding: 4px; }
       table.chart-grid th.sticky-col, table.chart-grid td.param-col { min-width: 115px; font-size: 11px; }
     }
@@ -200,6 +200,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       table.chart-grid { width: 100%; font-size: 10px; }
       table.chart-grid th, table.chart-grid td { min-width: 0; padding: 3px; }
       table.chart-grid th.sticky-col, table.chart-grid td.param-col, table.chart-grid thead th { position: static; }
+      .staff-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; z-index: 9999; max-width: 92vw; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
     }
   </style>
 </head>

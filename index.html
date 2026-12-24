@@ -1116,7 +1116,7 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);
     rec.drugs.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), drug: drugName.value.trim(), route: drugRoute.value.trim(), dose: drugDose.value.trim(), sched: drugTime.value.trim(), lines: lineInfo.value.trim(), staff: formatStaffLabel(session.userId, session.userName) });
-
+    }
     function saveNotesEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);

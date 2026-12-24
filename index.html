@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passtela Care — Digital Nursing Chart</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --grid: #334155;
+    }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%;
+      overflow-x: hidden; background: var(--bg); color: #0f172a; padding-bottom: 30px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    header {
+      background: var(--primary); color: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; width: 100%;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .session-info { display: flex; align-items: center; gap: 6px; font-size: 12px; flex-wrap: wrap; }
+
+    .container { width: 100%; max-width: 1280px; margin: 12px auto; padding: 0 10px; }
+    .card {
+      width: 100%; max-width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    h3 {
+      margin: 0 0 10px 0; font-size: 15px; color: var(--primary);
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .grid-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; color: #475569; }
+    input, select, textarea, button {
+      width: 100%; max-width: 100%; padding: 8px 9px;
+      border: 1px solid var(--border); border-radius: 7px; font-size: 14px; background: #fff;
+    }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: #475569; }
+    button.warn { background: #b45309; }
+    button.success { background: #15803d; }
+    .mini-btn { width: auto !important; padding: 5px 10px !important; font-size: 12px !important; }
+
+    .day-badge {
+      display: inline-block; background: #dbeafe; color: #0f4c81;
+      border: 1px solid #93c5fd; padding: 4px 10px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; margin-top: 6px; }
+    .check-pill {
+      display: flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+      background: #f8fafc; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    }
+    .check-pill input { width: auto; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .check-pill span { flex: 1; cursor: pointer; }
+    .move-btn {
+      width: auto !important; padding: 1px 4px !important; background: transparent !important;
+      color: var(--primary) !important; font-size: 12px !important; font-weight: 700 !important; line-height: 1;
+    }
+
+    .custom-io-box {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      background: #f8fafc; margin-top: 10px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid #94a3b8; background: #fff;
+    }
+    .chip.in { border-color: #0f4c81; color: #0f4c81; }
+    .chip.out { border-color: #b45309; color: #b45309; }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 6px; margin-bottom: 10px; }
+    .tabs button {
+      width: auto; white-space: nowrap; flex-shrink: 0;
+      background: #e2e8f0; color: #1e293b; padding: 8px 12px; border-radius: 20px; font-size: 13px;
+    }
+    .tabs button.active { background: var(--primary); color: #fff; }
+
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sub-tabs button {
+      width: auto; background: #f1f5f9; color: #0f172a; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 7px; font-size: 12px;
+    }
+    .sub-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Month Calendar Grid */
+    .cal-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .cal-month-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    }
+    .cal-dow {
+      text-align: center; font-size: 11px; font-weight: 700; color: #475569;
+      padding: 6px 2px; background: #e2e8f0; border-radius: 6px;
+    }
+    .cal-cell {
+      min-height: 76px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; padding: 6px; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer; text-align: left; color: #0f172a;
+    }
+    .cal-cell:hover { border-color: var(--primary); background: #f8fafc; }
+    .cal-cell.empty { background: #f8fafc; border-style: dashed; cursor: default; opacity: 0.55; }
+    .cal-cell.has-data { border-color: #0284c7; background: #f0f9ff; }
+    .cal-cell.selected { border: 2px solid var(--primary); background: #dbeafe; }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .cal-num { font-size: 13px; font-weight: 700; }
+    .cal-daytag { font-size: 10px; font-weight: 700; background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 999px; }
+    .cal-meta { font-size: 10px; color: #334155; line-height: 1.25; margin-top: 4px; }
+
+    .table-wrap {
+      display: block; width: 100%; max-width: 100%;
+      overflow-x: auto; overflow-y: auto; max-height: 440px;
+      border: 1px solid var(--grid); border-radius: 6px; -webkit-overflow-scrolling: touch;
+    }
+    .scroll-hint { font-size: 11px; color: #64748b; margin-bottom: 6px; }
+
+    table.chart-grid { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.chart-grid th, table.chart-grid td {
+      border: 1px solid var(--grid); padding: 5px 6px; text-align: center; min-width: 66px;
+    }
+    table.chart-grid thead th { position: sticky; top: 0; background: #e2e8f0; font-weight: 700; z-index: 2; }
+    table.chart-grid th.sticky-col, table.chart-grid td.param-col {
+      position: sticky; left: 0; background: #f8fafc; font-weight: 700; text-align: left;
+      min-width: 150px; border-right: 2px solid var(--grid); z-index: 3;
+    }
+    table.chart-grid thead th.sticky-col { background: #cbd5e1; z-index: 4; }
+    .locked-cell { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+    .locked-row { background: #f8fafc; }
+    .th-in { background: #dbeafe !important; color: #0f4c81; }
+    .th-out { background: #fef3c7 !important; color: #92400e; }
+    .empty-msg { padding: 14px; text-align: center; color: #64748b; font-size: 13px; }
+
+    table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
+    table.data-table th { background: #e2e8f0; white-space: nowrap; }
+
+    .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .box { border: 1px solid var(--border); padding: 8px; background: #f8fafc; border-radius: 8px; text-align: center; }
+    .box span { font-size: 10px; color: #475569; display: block; font-weight: 600; }
+    .box strong { font-size: 15px; color: var(--primary); display: block; margin-top: 2px; }
+
+    .notes-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .note-box { border: 1px solid var(--grid); border-radius: 6px; padding: 8px; background: #f8fafc; }
+    .note-box h4 { margin: 0 0 4px 0; font-size: 12px; color: var(--primary); }
+    .note-box p { margin: 0; font-size: 12px; white-space: pre-wrap; }
+
+    .hidden { display: none !important; }
+    .status { font-size: 13px; padding: 9px 12px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .row-actions button { flex: 1 1 140px; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .toggle-row input { width: auto; }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .cal-cell { min-height: 62px; padding: 4px; }
+      table.chart-grid th.sticky-col, table.chart-grid td.param-col { min-width: 115px; font-size: 11px; }
+    }
+    @media print {
+      header, .tabs, .sub-tabs, .entry-card, .row-actions, .status, .mini-btn, .scroll-hint, .cal-toolbar, #calGridCard { display: none !important; }
+      .tab-section, .chart-card { display: block !important; }
+      .table-wrap { max-height: none; overflow: visible; border: none; }
+      table.chart-grid { width: 100%; font-size: 10px; }
+      table.chart-grid th, table.chart-grid td { min-width: 0; padding: 3px; }
+      table.chart-grid th.sticky-col, table.chart-grid td.param-col, table.chart-grid thead th { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">PASSTELA CARE — Nursing Chart</div>
+    <div id="sessionBar" class="session-info hidden">
+      <span id="userBadge"></span>
+      <button class="secondary mini-btn" onclick="resetDemoLocks()">Reset Locks</button>
+      <button class="secondary mini-btn" onclick="window.print()">Print All</button>
+      <button class="secondary mini-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- LOGIN -->
+    <section id="loginCard" class="card" style="max-width:440px;margin:20px auto;">
+      <h3 style="font-size:17px">Staff / Doctor / Relative Login</h3>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="toggle-row">
+          <input id="demoMode" type="checkbox" checked onchange="toggleApiInput()" />
+          <label for="demoMode" style="margin:0">Demo Preview Mode</label>
+        </div>
+        <div id="apiWrap" class="hidden">
+          <label>Apps Script Web App URL</label>
+          <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div><label>User ID</label><input id="userId" value="NUR-101" /></div>
+        <div><label>PIN / Password</label><input id="userPin" type="password" value="1234" /></div>
+        <div>
+          <label>Role</label>
+          <select id="demoRole">
+            <option value="Admin">Admin / Supervisor</option>
+            <option value="Nurse">Nurse</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Relative">Relative (Read-Only)</option>
+          </select>
+        </div>
+        <div>
+          <label>Shift</label>
+          <select id="shiftType">
+            <option value="Day">Day Shift</option>
+            <option value="Night">Night Shift</option>
+            <option value="24-Hrs">24-Hrs Shift</option>
+          </select>
+        </div>
+        <div><button onclick="login()">Enter Chart</button></div>
+      </div>
+      <div id="loginMsg" class="status hidden" style="margin-top:10px;margin-bottom:0"></div>
+    </section>
+
+    <!-- MAIN APP -->
+    <section id="appCard" class="hidden">
+      <div class="card">
+        <div class="grid">
+          <div><label>Active Patient</label><select id="activePatientSelect" onchange="switchActivePatient(this.value)"></select></div>
+          <div><label>Patient Name</label><input id="patientName" readonly /></div>
+          <div><label>Age / Sex</label><input id="patientAgeSex" readonly /></div>
+          <div><label>Date</label><input id="chartDate" type="date" onchange="onChartDateChange(this.value)" /></div>
+          <div><label>Diagnosis</label><input id="diagnosis" readonly /></div>
+          <div>
+            <label>Service Day</label>
+            <div style="padding-top:4px"><span id="currentDayBadge" class="day-badge">Day 1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabBtn-patients" class="active" onclick="switchTab('patients', this)">0. Patient Creation</button>
+        <button id="tabBtn-vitals" onclick="switchTab('vitals', this)">1. Vitals &amp; Ventilator</button>
+        <button id="tabBtn-io" onclick="switchTab('io', this)">2. Intake / Output</button>
+        <button id="tabBtn-drugs" onclick="switchTab('drugs', this)">3. Drugs &amp; Lines</button>
+        <button id="tabBtn-notes" onclick="switchTab('notes', this)">4. Notes &amp; Handover</button>
+        <button id="tabBtn-reports" onclick="switchTab('reports', this)">5. Report Calendar</button>
+      </div>
+
+      <div id="appMsg" class="status">Ready</div>
+
+      <!-- TAB 0: PATIENT CREATION -->
+      <div id="tab-patients" class="tab-section">
+        <div class="card entry-card">
+          <h3>નવો પેશન્ટ બનાવો અને Vitals / IN / OUT Fields પસંદ કરો</h3>
+          <div class="grid">
+            <div><label>Patient ID</label><input id="newPtId" placeholder="PT-103" /></div>
+            <div><label>Patient Name</label><input id="newPtName" placeholder="Rameshbhai Patel" /></div>
+            <div><label>Age / Sex</label><input id="newPtAgeSex" placeholder="62 / M" /></div>
+            <div><label>Service Start Date</label><input id="newPtStartDate" type="date" /></div>
+            <div><label>Consultant</label><input id="newPtDoc" placeholder="Dr. Shah" /></div>
+            <div><label>Diagnosis</label><input id="newPtDiag" placeholder="COPD" /></div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label style="font-size:13px;color:#0f4c81">1. Vitals &amp; Ventilator Chart માં કયા Fields રાખવા છે? (જે Tick કરો તે જ generate થશે, Untick નહીં થાય)</label>
+            <div id="fieldCheckboxes" class="check-grid"></div>
+          </div>
+
+          <div class="custom-io-box">
+            <label style="font-size:13px;color:#0f4c81">Add Custom Vitals / Chart Field (ઉપરના list માં સીધું add થશે, remove નહીં થાય)</label>
+            <div class="grid" style="grid-template-columns: 2fr auto;">
+              <div><input id="customVitalLabel" placeholder="દા.ત. MAP, ETCO2, PAIN SCORE, DRESSING" /></div>
+              <button type="button" class="secondary mini-btn" onclick="addCustomVitalField()">+ Add Field</button>
+            </div>
+          </div>
+
+          <div class="custom-io-box">
+            <label style="font-size:13px;color:#0f4c81">2. Intake (IN) &amp; Output (OUT) Custom Fields (કોઈ remove નહીં થાય, ← / → થી ક્રમ બદલો)</label>
+            <div class="grid" style="grid-template-columns: 2fr auto auto;">
+              <div>
+                <input id="customIoLabel" placeholder="દા.ત. IV 4, TPN, FLUSH, BLOOD, VOMIT, DIALYSIS" />
+              </div>
+              <button type="button" class="mini-btn" onclick="addCustomIoField('in')">+ Add IN</button>
+              <button type="button" class="warn mini-btn" onclick="addCustomIoField('out')">+ Add OUT</button>
+            </div>
+            <div id="draftIoChips" class="chip-row"></div>
+          </div>
+
+          <div class="row-actions">
+            <button class="success edit-btn" onclick="createOrUpdatePatient()">Save Patient &amp; Apply Fields</button>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3><span>Registered Patients</span></h3>
+          <div class="table-wrap" style="max-height:260px">
+            <table class="data-table" id="patientsListTable">
+              <thead><tr><th>ID</th><th>Name</th><th>Service Start</th><th>Age/Sex</th><th>Diagnosis</th><th>Vitals Fields</th><th>IN / OUT Fields</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: VITALS -->
+      <div id="tab-vitals" class="tab-section hidden">
+        <div class="card entry-card">
+          <h3>
+            <span>Vitals &amp; Ventilator Entry <span id="vNextLabel" style="font-size:12px;color:#b45309"></span></span>
+            <span id="vDayBadge" class="day-badge">Day 1</span>
+          </h3>
+          <div id="dynamicVitalsInputs" class="grid"></div>
+          <div class="row-actions">
+            <button id="vSubmitBtn" class="edit-btn" onclick="applyQuickVitals()">Submit Vitals (Lock Hour)</button>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>
+            <span>Vitals &amp; Ventilator Matrix Chart (6-Hour AM/PM Time Tabs)</span>
+            <div style="display:flex;gap:6px">
+              <button id="toggleBlankBtn" class="secondary mini-btn" onclick="toggleShowAllHours()">Show All in Block</button>
+              <button class="secondary mini-btn" onclick="window.print()">Print</button>
+            </div>
+          </h3>
+
+          <div class="sub-tabs" id="vitalsBlockTabs">
+            <button type="button" class="active" data-block="0" onclick="switchVitalsBlock(0)">08:00 AM – 01:00 PM</button>
+            <button type="button" data-block="1" onclick="switchVitalsBlock(1)">02:00 PM – 07:00 PM</button>
+            <button type="button" data-block="2" onclick="switchVitalsBlock(2)">08:00 PM – 01:00 AM</button>
+            <button type="button" data-block="3" onclick="switchVitalsBlock(3)">02:00 AM – 07:00 AM</button>
+          </div>
+
+          <div class="scroll-hint">← પસંદ કરેલા 6 કલાકના બ્લોકનો જ ડેટા દેખાશે (ખાલી કલાકો Auto-Hidden) →</div>
+          <div class="table-wrap">
+            <table class="chart-grid">
+              <thead id="vitalsMatrixHead"></thead>
+              <tbody id="vitalsMatrixBody"></tbody>
+            </table>
+          </div>
+          <div id="vitalsEmptyMsg" class="empty-msg hidden">આ 6-કલાકના બ્લોકમાં કોઈ Vitals ડેટા નથી.</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DYNAMIC IO -->
+      <div id="tab-io" class="tab-section hidden">
+        <div class="card entry-card">
+          <h3>
+            <span>Intake / Output Entry (ml) <span id="ioNextLabel" style="font-size:12px;color:#b45309"></span></span>
+            <span id="ioDayBadge" class="day-badge">Day 1</span>
+          </h3>
+          <div id="dynamicIoInputs" class="grid"></div>
+          <div class="row-actions">
+            <button id="ioSubmitBtn" class="edit-btn" onclick="applyQuickIO()">Submit I/O (Lock Hour)</button>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3><span>Intake / Output Chart</span><button class="secondary mini-btn" onclick="window.print()">Print</button></h3>
+          <div class="totals">
+            <div class="box"><span>TOTAL INTAKE</span><strong id="totIntake">0 ml</strong></div>
+            <div class="box"><span>TOTAL OUTPUT</span><strong id="totOutput">0 ml</strong></div>
+            <div class="box"><span>NET BALANCE</span><strong id="totBalance">0 ml</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table class="chart-grid" id="ioTable">
+              <thead id="ioGridHead"></thead>
+              <tbody id="ioGridBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DRUGS -->
+      <div id="tab-drugs" class="tab-section hidden">
+        <div class="card entry-card">
+          <h3><span>Drugs &amp; Lines Entry</span><span id="drugsDayBadge" class="day-badge">Day 1</span></h3>
+          <div class="grid">
+            <div><label>Lines / Tubes</label><input id="linesInfo" placeholder="IV Day 2, RT Day 5" /></div>
+            <div><label>Drug Name</label><input id="drugName" placeholder="Tab. Brevipil" /></div>
+            <div><label>Route</label><input id="drugRoute" placeholder="PO" /></div>
+            <div><label>Dose</label><input id="drugDose" placeholder="500 mg (1-0-1)" /></div>
+            <div><label>Time</label><input id="drugTime" placeholder="8AM, 8PM" /></div>
+          </div>
+          <div class="row-actions"><button class="edit-btn" onclick="saveDrugEntry()">Save Drug / Line</button></div>
+        </div>
+        <div class="card chart-card">
+          <h3><span>Drugs &amp; Lines Chart</span><button class="secondary mini-btn" onclick="window.print()">Print</button></h3>
+          <div class="table-wrap" style="max-height:320px">
+            <table class="data-table" id="drugsTable">
+              <thead><tr><th>#</th><th>Time</th><th>Drug</th><th>Route</th><th>Dose</th><th>Sched</th><th>Lines</th><th>Staff</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: NOTES -->
+      <div id="tab-notes" class="tab-section hidden">
+        <div class="card entry-card">
+          <h3><span>Nursing Notes &amp; Handover</span><span id="notesDayBadge" class="day-badge">Day 1</span></h3>
+          <div class="grid-notes">
+            <div><label>Morning</label><textarea id="nMorning" rows="2"></textarea></div>
+            <div><label>Evening</label><textarea id="nEvening" rows="2"></textarea></div>
+            <div><label>Night</label><textarea id="nNight" rows="2"></textarea></div>
+          </div>
+          <div class="grid-notes" style="margin-top:8px">
+            <div><label>Doctor's Note</label><textarea id="docNote" rows="2"></textarea></div>
+            <div><label>To Nurse ID</label><input id="handoverTo" placeholder="NUR-102" /></div>
+            <div><label>Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
+          </div>
+          <div class="row-actions">
+            <button class="edit-btn" onclick="saveNotesEntry()">Save Notes</button>
+            <button class="warn edit-btn" onclick="submitHandover()">Give Handover</button>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h3><span>Notes &amp; Handover Chart</span><button class="secondary mini-btn" onclick="window.print()">Print</button></h3>
+          <div class="notes-cards">
+            <div class="note-box"><h4>Morning</h4><p id="viewMorning"></p></div>
+            <div class="note-box"><h4>Evening</h4><p id="viewEvening"></p></div>
+            <div class="note-box"><h4>Night</h4><p id="viewNight"></p></div>
+            <div class="note-box"><h4>Doctor's Note</h4><p id="viewDoc"></p></div>
+          </div>
+          <div class="table-wrap" style="max-height:260px">
+            <table class="data-table" id="handoverTable">
+              <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: REPORT CALENDAR -->
+      <div id="tab-reports" class="tab-section hidden">
+        <div id="calGridCard" class="card">
+          <div class="cal-toolbar">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="secondary mini-btn" onclick="changeCalendarMonth(-1)">← Prev</button>
+              <span id="calMonthTitle" class="cal-month-title">December 2026</span>
+              <button type="button" class="secondary mini-btn" onclick="changeCalendarMonth(1)">Next →</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="calServiceStartInfo" style="font-size:12px;color:#475569;font-weight:600"></span>
+              <button type="button" class="mini-btn" onclick="jumpToTodayInCalendar()">Today</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>
+            <span>Day Report: <span id="reportSelectedDateLabel">—</span></span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span id="reportDayBadge" class="day-badge">Day 1</span>
+              <button type="button" class="secondary mini-btn" onclick="loadReportDateIntoEntry()">Open in Entry Tabs</button>
+              <button type="button" class="secondary mini-btn" onclick="window.print()">Print Day Report</button>
+            </div>
+          </h3>
+
+          <div class="totals">
+            <div class="box"><span>DAY INTAKE</span><strong id="repTotIn">0 ml</strong></div>
+            <div class="box"><span>DAY OUTPUT</span><strong id="repTotOut">0 ml</strong></div>
+            <div class="box"><span>DAY BALANCE</span><strong id="repTotBal">0 ml</strong></div>
+          </div>
+
+          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Vitals Matrix</h4>
+          <div class="table-wrap" style="max-height:260px;margin-bottom:12px">
+            <table class="chart-grid">
+              <thead id="repVitalsHead"></thead>
+              <tbody id="repVitalsBody"></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Drugs &amp; Lines</h4>
+          <div class="table-wrap" style="max-height:180px;margin-bottom:12px">
+            <table class="data-table" id="repDrugsTable">
+              <thead><tr><th>#</th><th>Time</th><th>Drug</th><th>Route</th><th>Dose</th><th>Sched</th><th>Lines</th><th>Staff</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Notes &amp; Handover</h4>
+          <div class="notes-cards">
+            <div class="note-box"><h4>Morning</h4><p id="repMorning"></p></div>
+            <div class="note-box"><h4>Evening</h4><p id="repEvening"></p></div>
+            <div class="note-box"><h4>Night</h4><p id="repNight"></p></div>
+            <div class="note-box"><h4>Doctor's Note</h4><p id="repDoc"></p></div>
+          </div>
+          <div class="table-wrap" style="max-height:180px">
+            <table class="data-table" id="repHandoverTable">
+              <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SLOTS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','24:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00'];
+    const TIME_BLOCKS = [SLOTS.slice(0,6), SLOTS.slice(6,12), SLOTS.slice(12,18), SLOTS.slice(18,24)];
+
+    function formatSlotAmPm(slot) {
+      const [hStr, mStr = '00'] = String(slot).split(':');
+      let h = parseInt(hStr, 10);
+      if (h === 24) h = 0;
+      const period = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${String(h12).padStart(2, '0')}:${mStr} ${period}`;
+    }
+function getSlotStatusIcon(idx, lockedCount) {
+  if (idx < lockedCount) return '✔️';
+  if (idx === lockedCount) return '✍️';
+  return '➖';
+}
+    function toIsoDate(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseIsoDate(iso) {
+      const [y, m, d] = String(iso || '').split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    function computeServiceDay(startIso, targetIso) {
+      const s = parseIsoDate(startIso);
+      const t = parseIsoDate(targetIso);
+      if (!s || !t) return { label: 'Day 1', dayNum: 1 };
+      const msPerDay = 86400000;
+      const diff = Math.floor((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(s.getFullYear(), s.getMonth(), s.getDate())) / msPerDay);
+      if (diff < 0) return { label: 'Pre-Start', dayNum: 0 };
+      const n = diff + 1;
+      return { label: `Day ${n}`, dayNum: n };
+    }
+
+    function createEmptyDayRecord() {
+      return {
+        vLockedCount: 0, ioLockedCount: 0,
+        vitals: {}, io: {}, drugs: [],
+        notes: { morning: '', evening: '', night: '', doc: '' },
+        handovers: []
+      };
+    }
+
+    // Ventilator block (MODE through R.R.) excluded; custom fields merge into the main checkbox list
+    const BASE_VITAL_FIELDS = [
+      { key: 'temp', label: 'TEMP', placeholder: '98.6', defaultOn: true },
+      { key: 'hr_pulse', label: 'H.R. / PULSE', placeholder: '84', defaultOn: true },
+      { key: 'bp', label: 'BP', placeholder: '124/82', defaultOn: true },
+      { key: 'mean_cvp', label: 'MEAN CVP', placeholder: '8', defaultOn: false },
+      { key: 'total_rr', label: 'TOTAL RESP RATE', placeholder: '18', defaultOn: true },
+      { key: 'spo2', label: 'SPO2', placeholder: '98', defaultOn: true },
+      { key: 'bagging_suction_physio', label: 'BAGGING/SUCTION/PHYSIO', placeholder: 'Done', defaultOn: false },
+      { key: 'pt_position', label: 'PT. POSITION', placeholder: 'Supine', defaultOn: false },
+      { key: 'gcs_evm', label: 'GCS - E.V.M', placeholder: 'E4V5M6', defaultOn: false },
+      { key: 'rbs', label: 'RBS', placeholder: '140', defaultOn: true },
+      { key: 'insulin', label: 'INSULIN', placeholder: '4U', defaultOn: false },
+      { key: 'ag', label: 'AG', placeholder: '', defaultOn: false }
+    ];
+
+    const DEFAULT_IO_IN = [
+      { key: 'iv1', label: 'IV 1' },
+      { key: 'iv2', label: 'IV 2' },
+      { key: 'iv3', label: 'IV 3' },
+      { key: 'food', label: 'FOOD / RT' }
+    ];
+    const DEFAULT_IO_OUT = [
+      { key: 'urine', label: 'URINE' },
+      { key: 'drain', label: 'DRAIN' },
+      { key: 'rta', label: 'RTA' },
+      { key: 'stool', label: 'STOOL' }
+    ];
+
+    const STORE_KEY = 'passtela_matrix_v16_cal';
+    let session = null;
+    let showAllHours = false;
+    let activeVitalsBlock = 0;
+    let draftVitalOrder = BASE_VITAL_FIELDS.map(f => f.key);
+    let draftCustomVitals = [];
+    let draftCheckedVitals = new Set(BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key));
+    let draftIoIn = [...DEFAULT_IO_IN];
+    let draftIoOut = [...DEFAULT_IO_OUT];
+
+    const todayIso = toIsoDate(new Date());
+    document.getElementById('chartDate').value = todayIso;
+    document.getElementById('newPtStartDate').value = todayIso;
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedReportDate = todayIso;
+
+    function toKey(label) {
+      return label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('f_' + Date.now());
+    }
+
+    function getAllVitalFieldsForPatient(pt) {
+      const map = new Map();
+      BASE_VITAL_FIELDS.forEach(f => map.set(f.key, f));
+      (pt.customVitalFields || []).forEach(f => map.set(f.key, f));
+      const order = pt.vitalFieldOrder || [...map.keys()];
+      const ordered = [];
+      order.forEach(k => { if (map.has(k)) { ordered.push(map.get(k)); map.delete(k); } });
+      map.forEach(v => ordered.push(v));
+      return ordered;
+    }
+
+    function getDraftVitalList() {
+      const map = new Map();
+      BASE_VITAL_FIELDS.forEach(f => map.set(f.key, f));
+      draftCustomVitals.forEach(f => map.set(f.key, f));
+      const list = [];
+      draftVitalOrder.forEach(k => { if (map.has(k)) { list.push(map.get(k)); map.delete(k); } });
+      map.forEach(v => list.push(v));
+      return list;
+    }
+
+    function toggleDraftVitalCheck(key, checked) {
+      if (checked) draftCheckedVitals.add(key);
+      else draftCheckedVitals.delete(key);
+    }
+
+    function moveVitalInList(idx, delta) {
+      const list = getDraftVitalList();
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      draftVitalOrder = list.map(f => f.key);
+      renderFieldCheckboxes();
+    }
+
+    function renderFieldCheckboxes() {
+      const checkWrap = document.getElementById('fieldCheckboxes');
+      const list = getDraftVitalList();
+      checkWrap.innerHTML = list.map((f, i) => `
+        <label class="check-pill">
+          <input type="checkbox" value="${f.key}" ${draftCheckedVitals.has(f.key) ? 'checked' : ''} onchange="toggleDraftVitalCheck('${f.key}', this.checked)" />
+          <span>${f.label}</span>
+          <button type="button" class="move-btn" title="Move left" onclick="event.preventDefault();moveVitalInList(${i}, -1)" ${i === 0 ? 'disabled' : ''}>←</button>
+          <button type="button" class="move-btn" title="Move right" onclick="event.preventDefault();moveVitalInList(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>→</button>
+        </label>
+      `).join('');
+    }
+
+    function addCustomVitalField() {
+      const raw = document.getElementById('customVitalLabel').value.trim();
+      if (!raw) return alert('નવા Field નું નામ લખો.');
+      const key = `cv_${toKey(raw)}_${Date.now().toString().slice(-3)}`;
+      draftCustomVitals.push({ key, label: raw.toUpperCase(), placeholder: '' });
+      draftVitalOrder.push(key);
+      draftCheckedVitals.add(key);
+      document.getElementById('customVitalLabel').value = '';
+      renderFieldCheckboxes();
+    }
+
+    function moveDraftIo(type, idx, delta) {
+      const arr = type === 'in' ? draftIoIn : draftIoOut;
+      const target = idx + delta;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderDraftIoChips();
+    }
+
+    function renderDraftIoChips() {
+      const wrap = document.getElementById('draftIoChips');
+      const buildChips = (arr, type, prefix) => arr.map((f, i) => `
+        <span class="chip ${type}">
+          ${prefix}: ${f.label}
+          <button type="button" class="move-btn" title="Move left" onclick="moveDraftIo('${type}', ${i}, -1)" ${i === 0 ? 'disabled' : ''}>←</button>
+          <button type="button" class="move-btn" title="Move right" onclick="moveDraftIo('${type}', ${i}, 1)" ${i === arr.length - 1 ? 'disabled' : ''}>→</button>
+        </span>
+      `).join('');
+      wrap.innerHTML = buildChips(draftIoIn, 'in', 'IN') + buildChips(draftIoOut, 'out', 'OUT');
+    }
+
+    function addCustomIoField(type) {
+      const raw = document.getElementById('customIoLabel').value.trim();
+      if (!raw) return alert('નવા IN/OUT ખાનાનું નામ લખો.');
+      const item = { key: `${type}_${toKey(raw)}_${Date.now().toString().slice(-3)}`, label: raw.toUpperCase() };
+      if (type === 'in') draftIoIn.push(item);
+      else draftIoOut.push(item);
+      document.getElementById('customIoLabel').value = '';
+      renderDraftIoChips();
+    }
+
+    function defaultStore() {
+      return {
+        activePatientId: 'PT-101',
+        patients: {
+          'PT-101': {
+            id: 'PT-101', name: 'Pushpa Devi', ageSex: '45 / F', serviceStartDate: todayIso, doc: 'Dr. Mehta', diag: 'Neuro Surgery',
+            fields: ['temp', 'hr_pulse', 'bp', 'total_rr', 'spo2', 'rbs'],
+            vitalFieldOrder: BASE_VITAL_FIELDS.map(f => f.key),
+            customVitalFields: [],
+            ioInFields: [...DEFAULT_IO_IN],
+            ioOutFields: [...DEFAULT_IO_OUT],
+            recordsByDate: {}
+          },
+          'PT-102': {
+            id: 'PT-102', name: 'Maheshbhai Joshi', ageSex: '68 / M', serviceStartDate: todayIso, doc: 'Dr. Patel', diag: 'ICU Care',
+            fields: ['temp', 'hr_pulse', 'bp', 'mean_cvp', 'total_rr', 'spo2', 'bagging_suction_physio', 'pt_position', 'gcs_evm', 'rbs', 'insulin', 'ag'],
+            vitalFieldOrder: BASE_VITAL_FIELDS.map(f => f.key),
+            customVitalFields: [],
+            ioInFields: [...DEFAULT_IO_IN, { key: 'in_tpn', label: 'TPN' }],
+            ioOutFields: [...DEFAULT_IO_OUT, { key: 'out_dialysis', label: 'DIALYSIS' }],
+            recordsByDate: {}
+          }
+        }
+      };
+    }
+
+    const getStore = () => { const r = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return r && r.patients ? r : defaultStore(); };
+    const saveStore = st => localStorage.setItem(STORE_KEY, JSON.stringify(st));
+    const getActivePatient = () => { const st = getStore(); return st.patients[st.activePatientId] || Object.values(st.patients)[0]; };
+
+    function getDayRecord(pt, dateIso, createIfMissing = false) {
+      pt.recordsByDate = pt.recordsByDate || {};
+      if (!pt.recordsByDate[dateIso]) {
+        if (!createIfMissing) return createEmptyDayRecord();
+        pt.recordsByDate[dateIso] = createEmptyDayRecord();
+      }
+      return pt.recordsByDate[dateIso];
+    }
+
+    function hasAnyRecordData(rec) {
+      if (!rec) return false;
+      return (rec.vLockedCount > 0) || (rec.ioLockedCount > 0) ||
+        (rec.drugs && rec.drugs.length > 0) || (rec.handovers && rec.handovers.length > 0) ||
+        Boolean(rec.notes && (rec.notes.morning || rec.notes.evening || rec.notes.night || rec.notes.doc));
+    }
+
+    function computeIoTotals(pt, rec) {
+      const inFields = pt.ioInFields || DEFAULT_IO_IN;
+      const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+      let gIn = 0, gOut = 0;
+      SLOTS.forEach(slot => {
+        const d = (rec.io && rec.io[slot]) || {};
+        const inVals = d.inVals || {};
+        const outVals = d.outVals || {};
+        gIn += inFields.reduce((s, f) => s + (parseFloat(inVals[f.key]) || 0), 0);
+        gOut += outFields.reduce((s, f) => s + (parseFloat(outVals[f.key]) || 0), 0);
+      });
+      return { gIn, gOut, bal: gIn - gOut };
+    }
+
+    function resetDemoLocks() { localStorage.removeItem(STORE_KEY); syncUI(); appMsg.textContent = 'Demo reset.'; }
+    function toggleApiInput() { apiWrap.classList.toggle('hidden', demoMode.checked); }
+    function toggleShowAllHours() { showAllHours = !showAllHours; toggleBlankBtn.textContent = showAllHours ? 'Hide Blank in Block' : 'Show All in Block'; syncUI(); }
+    function switchVitalsBlock(i) { activeVitalsBlock = i; document.querySelectorAll('#vitalsBlockTabs button').forEach((b, idx) => b.classList.toggle('active', idx === i)); syncUI(); }
+
+    function confirmBlankFields(blankLabels) {
+  if (!blankLabels.length) return true;
+  return confirm("ચેતવણી: આ ફીલ્ડ ખાલી છે:\n• " + blankLabels.join("\n• ") + "\n\nછતાં પણ Submit / Lock કરવું છે?");
+}
+
+    function onChartDateChange(val) {
+      selectedReportDate = val || todayIso;
+      const dt = parseIsoDate(selectedReportDate);
+      if (dt) { calYear = dt.getFullYear(); calMonth = dt.getMonth(); }
+      syncUI();
+    }
+
+    function populateSlotSelect(selectId, nextIdx, labelId, typeName) {
+      const sel = document.getElementById(selectId);
+      const lbl = document.getElementById(labelId);
+      sel.innerHTML = '';
+      if (nextIdx >= SLOTS.length) {
+        sel.innerHTML = '<option>24 Hours Completed</option>'; sel.disabled = true;
+        lbl.textContent = `(All 24 ${typeName} hours locked)`; return false;
+      }
+      SLOTS.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        const label = formatSlotAmPm(s);
+        opt.textContent = i < nextIdx ? `${label} (Locked)` : (i === nextIdx ? `${label} (Next)` : `${label} (Pending)`);
+        opt.disabled = i !== nextIdx;
+        if (i === nextIdx) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.disabled = false; lbl.textContent = `(Next Allowed: ${formatSlotAmPm(SLOTS[nextIdx])})`; return true;
+    }
+
+    function buildTransposedVitalsUI(pt, rec) {
+      const allFields = getAllVitalFieldsForPatient(pt);
+      const activeFields = allFields.filter(f => pt.fields.includes(f.key));
+      document.getElementById('dynamicVitalsInputs').innerHTML =
+        `<div><label>Hour Slot</label><select id="vSlot"></select></div>` +
+        activeFields.map(f => `<div><label>${f.label}</label><input id="vField_${f.key}" placeholder="${f.placeholder}" /></div>`).join('');
+
+      const blockSlots = TIME_BLOCKS[activeVitalsBlock] || TIME_BLOCKS[0];
+      const visibleSlots = blockSlots.filter(slot => {
+        const idx = SLOTS.indexOf(slot);
+        if (showAllHours) return true;
+        return idx < rec.vLockedCount && activeFields.some(f => String((rec.vitals[slot] && rec.vitals[slot][f.key]) || '').trim() !== '');
+      });
+
+      const head = document.getElementById('vitalsMatrixHead');
+      const body = document.getElementById('vitalsMatrixBody');
+      const emptyMsg = document.getElementById('vitalsEmptyMsg');
+      if (!visibleSlots.length) { head.innerHTML = ''; body.innerHTML = ''; emptyMsg.classList.remove('hidden'); return; }
+      emptyMsg.classList.add('hidden');
+      head.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${visibleSlots.map(s => `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(SLOTS.indexOf(s), rec.vLockedCount)}</th>`).join('')}</tr>`;
+      const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
+      body.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${visibleSlots.map(slot => `<td class="locked-cell">${(rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
+    }
+
+    function buildDynamicIOUI(pt, rec) {
+      const inFields = pt.ioInFields || DEFAULT_IO_IN;
+      const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+
+      document.getElementById('dynamicIoInputs').innerHTML =
+        `<div><label>Hour Slot</label><select id="ioSlot"></select></div>` +
+        inFields.map(f => `<div><label style="color:#0f4c81">IN: ${f.label}</label><input id="ioIn_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+        outFields.map(f => `<div><label style="color:#b45309">OUT: ${f.label}</label><input id="ioOut_${f.key}" type="number" placeholder="0" /></div>`).join('');
+
+      document.getElementById('ioGridHead').innerHTML = `<tr>
+        <th rowspan="2" class="sticky-col">TIME</th>
+        <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
+        <th colspan="${outFields.length + 1}" class="th-out">OUTPUT (ml)</th>
+        <th rowspan="2">BAL</th>
+      </tr><tr>
+        ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOT IN</th>
+        ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOT OUT</th>
+      </tr>`;
+
+      const ioBody = document.getElementById('ioGridBody');
+      ioBody.innerHTML = '';
+      SLOTS.forEach((slot, i) => {
+        const d = (rec.io && rec.io[slot]) || {};
+        const inVals = d.inVals || {};
+        const outVals = d.outVals || {};
+        const rIn = inFields.reduce((s, f) => s + (parseFloat(inVals[f.key]) || 0), 0);
+        const rOut = outFields.reduce((s, f) => s + (parseFloat(outVals[f.key]) || 0), 0);
+        const tr = document.createElement('tr');
+        if (i < rec.ioLockedCount) tr.classList.add('locked-row');
+        tr.innerHTML = `<td class="param-col">${formatSlotAmPm(slot)}${i < rec.ioLockedCount ? ' 🔒' : ''}</td>` +
+          inFields.map(f => `<td>${inVals[f.key] ?? ''}</td>`).join('') +
+          `<td class="locked-cell">${rIn}</td>` +
+          outFields.map(f => `<td>${outVals[f.key] ?? ''}</td>`).join('') +
+          `<td class="locked-cell">${rOut}</td><td class="locked-cell">${rIn - rOut}</td>`;
+        ioBody.appendChild(tr);
+      });
+      const tots = computeIoTotals(pt, rec);
+      totIntake.textContent = `${tots.gIn} ml`; totOutput.textContent = `${tots.gOut} ml`; totBalance.textContent = `${tots.bal} ml`;
+    }
+
+    function renderMonthCalendar(pt) {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      calMonthTitle.textContent = `${monthNames[calMonth]} ${calYear}`;
+      const startIso = pt.serviceStartDate || todayIso;
+      calServiceStartInfo.textContent = `Service Start: ${startIso}`;
+
+      const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rec = getDayRecord(pt, iso, false);
+        const hasData = hasAnyRecordData(rec);
+        const dayInfo = computeServiceDay(startIso, iso);
+        const tots = computeIoTotals(pt, rec);
+        const isSel = iso === selectedReportDate;
+        const classes = ['cal-cell'];
+        if (hasData) classes.push('has-data');
+        if (isSel) classes.push('selected');
+
+        const meta = hasData
+          ? `V:${rec.vLockedCount}h · IN:${tots.gIn} · OUT:${tots.gOut}`
+          : (dayInfo.dayNum > 0 ? 'No entries' : 'Before start');
+
+        html += `<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${iso}')">
+          <div class="cal-top">
+            <span class="cal-num">${day}</span>
+            ${dayInfo.dayNum > 0 ? `<span class="cal-daytag">D${dayInfo.dayNum}</span>` : ''}
+          </div>
+          <div class="cal-meta">${meta}</div>
+        </button>`;
+      }
+      calendarGrid.innerHTML = html;
+      renderSelectedDayReport(pt);
+    }
+
+    function renderSelectedDayReport(pt) {
+      const iso = selectedReportDate || chartDate.value || todayIso;
+      const rec = getDayRecord(pt, iso, false);
+      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, iso);
+      reportSelectedDateLabel.textContent = iso;
+      reportDayBadge.textContent = dayInfo.label;
+
+      const tots = computeIoTotals(pt, rec);
+      repTotIn.textContent = `${tots.gIn} ml`;
+      repTotOut.textContent = `${tots.gOut} ml`;
+      repTotBal.textContent = `${tots.bal} ml`;
+
+      const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
+      const lockedSlots = SLOTS.filter((_, i) => i < rec.vLockedCount);
+      if (!lockedSlots.length) {
+        repVitalsHead.innerHTML = '';
+        repVitalsBody.innerHTML = `<tr><td class="empty-msg">આ તારીખનો Vitals ડેટા નથી.</td></tr>`;
+      } else {
+        repVitalsHead.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${lockedSlots.map(s => `<th>${formatSlotAmPm(s)}</th>`).join('')}</tr>`;
+        const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
+        repVitalsBody.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot => `<td class="locked-cell">${(rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
+      }
+
+      repDrugsTable.querySelector('tbody').innerHTML = (rec.drugs || []).length
+        ? rec.drugs.map((r,i)=>`<tr><td>${i+1}</td><td>${r.time}</td><td>${r.drug}</td><td>${r.route}</td><td>${r.dose}</td><td>${r.sched}</td><td>${r.lines}</td><td>${r.staff}</td></tr>`).join('')
+        : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+
+      repMorning.textContent = rec.notes?.morning || '—';
+      repEvening.textContent = rec.notes?.evening || '—';
+      repNight.textContent = rec.notes?.night || '—';
+      repDoc.textContent = rec.notes?.doc || '—';
+
+      repHandoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).length
+        ? rec.handovers.map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('')
+        : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
+    }
+
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      renderMonthCalendar(getActivePatient());
+    }
+
+    function jumpToTodayInCalendar() {
+      const dt = new Date();
+      calYear = dt.getFullYear();
+      calMonth = dt.getMonth();
+      selectedReportDate = toIsoDate(dt);
+      renderMonthCalendar(getActivePatient());
+    }
+
+    function selectCalendarDate(iso) {
+      selectedReportDate = iso;
+      renderMonthCalendar(getActivePatient());
+    }
+
+    function loadReportDateIntoEntry() {
+      chartDate.value = selectedReportDate;
+      syncUI();
+      switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    }
+
+    function syncUI() {
+      const st = getStore();
+      const pt = getActivePatient();
+      const activeDate = chartDate.value || todayIso;
+      if (!selectedReportDate) selectedReportDate = activeDate;
+      const rec = getDayRecord(pt, activeDate, false);
+      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+
+      draftCustomVitals = [...(pt.customVitalFields || [])];
+      draftVitalOrder = getAllVitalFieldsForPatient(pt).map(f => f.key);
+      draftCheckedVitals = new Set(pt.fields || []);
+      draftIoIn = [...(pt.ioInFields || DEFAULT_IO_IN)];
+      draftIoOut = [...(pt.ioOutFields || DEFAULT_IO_OUT)];
+      renderFieldCheckboxes();
+      renderDraftIoChips();
+
+      activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
+        `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
+      ).join('');
+      patientName.value = pt.name; patientAgeSex.value = pt.ageSex; diagnosis.value = pt.diag;
+
+      currentDayBadge.textContent = dayInfo.label;
+      vDayBadge.textContent = dayInfo.label;
+      ioDayBadge.textContent = dayInfo.label;
+      drugsDayBadge.textContent = dayInfo.label;
+      notesDayBadge.textContent = dayInfo.label;
+
+      document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.patients).map(p => {
+        const allF = getAllVitalFieldsForPatient(p);
+        const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
+        const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x=>x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x=>x.label).join(', ')}`;
+        return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td>
+          <td><button class="mini-btn" onclick="openPatientChart('${p.id}')">Open</button></td></tr>`;
+      }).join('');
+
+      buildTransposedVitalsUI(pt, rec);
+      const vOpen = populateSlotSelect('vSlot', rec.vLockedCount, 'vNextLabel', 'Vitals');
+
+      buildDynamicIOUI(pt, rec);
+      const ioOpen = populateSlotSelect('ioSlot', rec.ioLockedCount, 'ioNextLabel', 'I/O');
+
+      drugsTable.querySelector('tbody').innerHTML = (rec.drugs || []).map((r,i)=>`<tr><td>${i+1}</td><td>${r.time}</td><td>${r.drug}</td><td>${r.route}</td><td>${r.dose}</td><td>${r.sched}</td><td>${r.lines}</td><td>${r.staff}</td></tr>`).join('');
+      viewMorning.textContent = rec.notes?.morning || '—'; viewEvening.textContent = rec.notes?.evening || '—';
+      viewNight.textContent = rec.notes?.night || '—'; viewDoc.textContent = rec.notes?.doc || '—';
+      handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
+
+      renderMonthCalendar(pt);
+
+      const isRel = session?.role === 'Relative';
+      document.querySelectorAll('.edit-btn').forEach(b => b.disabled = isRel);
+      if (!vOpen) vSubmitBtn.disabled = true;
+      if (!ioOpen) ioSubmitBtn.disabled = true;
+    }
+
+    function switchActivePatient(ptId) { const st = getStore(); st.activePatientId = ptId; saveStore(st); syncUI(); }
+    function openPatientChart(ptId) { switchActivePatient(ptId); switchTab('vitals', document.getElementById('tabBtn-vitals')); }
+
+    function createOrUpdatePatient() {
+      const id = newPtId.value.trim().toUpperCase();
+      const name = newPtName.value.trim();
+      const startDate = newPtStartDate.value || todayIso;
+      const orderedKeys = getDraftVitalList().map(f => f.key);
+      const fields = orderedKeys.filter(k => draftCheckedVitals.has(k));
+      if (!id || !name || !fields.length) return alert('ID, Name અને ઓછામાં ઓછું ૧ Checked Vitals Field ફરજિયાત છે.');
+      const st = getStore();
+      const ex = st.patients[id];
+      st.patients[id] = {
+        id, name, ageSex: newPtAgeSex.value.trim() || '—', serviceStartDate: startDate,
+        doc: newPtDoc.value.trim() || '—', diag: newPtDiag.value.trim() || '—',
+        fields,
+        vitalFieldOrder: [...orderedKeys],
+        customVitalFields: [...draftCustomVitals],
+        ioInFields: [...draftIoIn],
+        ioOutFields: [...draftIoOut],
+        recordsByDate: ex ? (ex.recordsByDate || {}) : {}
+      };
+      st.activePatientId = id; saveStore(st); syncUI(); switchTab('vitals', document.getElementById('tabBtn-vitals'));
+      appMsg.textContent = `${id} (Start: ${startDate}) ના tick કરેલા Vitals અને IN/OUT fields સેવ થયા.`;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function login() {
+      if (!demoMode.checked && !apiUrl.value.trim()) { loginMsg.classList.remove('hidden'); loginMsg.textContent = 'URL નાખો.'; return; }
+      session = { userId: userId.value.trim() || 'NUR-101', role: demoRole.value, shift: shiftType.value };
+      loginCard.classList.add('hidden'); appCard.classList.remove('hidden'); sessionBar.classList.remove('hidden');
+      userBadge.textContent = `${session.userId} (${session.role} | ${session.shift})`;
+      syncUI();
+      if (session.role !== 'Admin') switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    }
+
+    function logout() { session = null; appCard.classList.add('hidden'); sessionBar.classList.add('hidden'); loginCard.classList.remove('hidden'); }
+
+    function applyQuickVitals() {
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const activeDate = chartDate.value || todayIso;
+      const rec = getDayRecord(pt, activeDate, true);
+      const idx = rec.vLockedCount; if (idx >= SLOTS.length) return;
+      const slot = SLOTS[idx];
+      const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
+      const blanks = [], rowObj = { staff: session.userId };
+      activeFields.forEach(f => { const v = document.getElementById(`vField_${f.key}`).value.trim(); if (!v) blanks.push(f.label); rowObj[f.key] = v; });
+      if (!confirmBlankFields(blanks)) return;
+      rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;
+      activeVitalsBlock = Math.min(3, Math.floor(idx / 6));
+      document.querySelectorAll('#vitalsBlockTabs button').forEach((btn, i) => btn.classList.toggle('active', i === activeVitalsBlock));
+      saveStore(st); syncUI();
+      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+      appMsg.textContent = `${dayInfo.label} (${activeDate}) · ${formatSlotAmPm(slot)} Vitals Locked.`;
+    }
+
+    function applyQuickIO() {
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const activeDate = chartDate.value || todayIso;
+      const rec = getDayRecord(pt, activeDate, true);
+      const idx = rec.ioLockedCount; if (idx >= SLOTS.length) return;
+      const slot = SLOTS[idx];
+      const inFields = pt.ioInFields || DEFAULT_IO_IN;
+      const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+      const inVals = {}, outVals = {}, blanks = [];
+      inFields.forEach(f => { const v = document.getElementById(`ioIn_${f.key}`).value; if (v === '') blanks.push(`IN: ${f.label}`); inVals[f.key] = v; });
+      outFields.forEach(f => { const v = document.getElementById(`ioOut_${f.key}`).value; if (v === '') blanks.push(`OUT: ${f.label}`); outVals[f.key] = v; });
+      if (!confirmBlankFields(blanks)) return;
+      rec.io[slot] = { inVals, outVals }; rec.ioLockedCount = idx + 1;
+      saveStore(st); syncUI();
+      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+      appMsg.textContent = `${dayInfo.label} (${activeDate}) · ${formatSlotAmPm(slot)} I/O Locked.`;
+    }
+
+    function saveDrugEntry() {
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+      rec.drugs.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), drug: drugName.value.trim(), route: drugRoute.value.trim(), dose: drugDose.value.trim(), sched: drugTime.value.trim(), lines: linesInfo.value.trim(), staff: session.userId });
+      saveStore(st); syncUI();
+    }
+
+    function saveNotesEntry() {
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+      rec.notes = { morning: nMorning.value.trim(), evening: nEvening.value.trim(), night: nNight.value.trim(), doc: docNote.value.trim() };
+      saveStore(st); syncUI();
+    }
+
+    function submitHandover() {
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+      rec.handovers.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), shift: session.shift, from: session.userId, to: handoverTo.value.trim() || '—', remark: handoverRemark.value.trim() || '—' });
+      saveStore(st); syncUI();
+    }
+  </script>
+</body>
+</html>

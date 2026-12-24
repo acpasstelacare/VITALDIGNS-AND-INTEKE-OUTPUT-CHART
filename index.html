@@ -1185,7 +1185,7 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
 
   rowObj[f.key] = formatted;
 });
-      activeFields.forEach(f => { const v = document.getElementById(`vField_${f.key}`).value.trim(); if (!v) blanks.push(f.label); rowObj[f.key] = v; });
+     
       if (!confirmBlankFields(blanks)) return;
       rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;
       activeVitalsBlock = Math.min(3, Math.floor(idx / 6));

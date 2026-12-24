@@ -132,15 +132,20 @@
     }
     .scroll-hint { font-size: 11px; color: #64748b; margin-bottom: 6px; }
 
-    table.chart-grid { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.chart-grid th, table.chart-grid td {
-      border: 1px solid var(--grid); padding: 5px 6px; text-align: center; min-width: 66px;white-space: normal;word-break: break-word;
-    }
-    table.chart-grid thead th { position: sticky; top: 0; background: #e2e8f0; font-weight: 700; z-index: 2; }
-    table.chart-grid th.sticky-col, table.chart-grid td.param-col {
-      position: sticky; left: 0; background: #f8fafc; font-weight: 700; text-align: left;
-      min-width: 150px; border-right: 2px solid var(--grid); z-index: 3;
-    }
+   table.chart-grid { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+table.chart-grid th, table.chart-grid td {
+  border: 1px solid var(--grid); padding: 5px 6px; text-align: center;
+  width: 13.5%; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+table.chart-grid thead th { position: sticky; top: 0; background: #e2e8f0; font-weight: 700; z-index: 2; }
+table.chart-grid th.sticky-col, table.chart-grid td.param-col {
+  position: sticky; left: 0; background: #f8fafc; font-weight: 700; text-align: left;
+  width: 19%; min-width: 135px; max-width: 190px; border-right: 2px solid var(--grid); z-index: 3;
+}
+    .staff-name-sub {
+  display: block; font-size: 10.5px; color: #475569; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
     table.chart-grid thead th.sticky-col { background: #cbd5e1; z-index: 4; }
     .locked-cell { background: #f1f5f9; color: #0f172a; font-weight: 600; }
     .locked-row { background: #f8fafc; }
@@ -828,7 +833,7 @@ function getSlotStatusIcon(idx, lockedCount) {
       const emptyMsg = document.getElementById('vitalsEmptyMsg');
       if (!visibleSlots.length) { head.innerHTML = ''; body.innerHTML = ''; emptyMsg.classList.remove('hidden'); return; }
       emptyMsg.classList.add('hidden');
-      const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleSlots.map(s => { const raw = (rec.vitals[s] && rec.vitals[s].staff) || '—'; const parts = String(raw).split(/\s*[—\n]\s*/); const cell = parts.length > 1 ? `<strong>${parts[0]}</strong><br><span style="font-size:11px;color:#475569;font-weight:600">${parts.slice(1).join(' ')}</span>` : raw; return `<th>${cell}</th>`; }).join('')}</tr>`;
+      const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleSlots.map(s => { const raw = (rec.vitals[s] && rec.vitals[s].staff) || '—'; const parts = String(raw).split(/\s*[—\n]\s*/); const full = parts.join(' '); const cell = parts.length > 1 ? `<strong title="${full}">${parts[0]}</strong><span class="staff-name-sub" title="${full}">${parts.slice(1).join(' ')}</span>` : `<span title="${full}">${raw}</span>`; return `<th title="${full}">${cell}</th>`; }).join('')}</tr>`;
   const slotHeadHtml = `<tr><th class="sticky-col">PARAMETER</th>${visibleSlots.map(s => `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(SLOTS.indexOf(s), rec.vLockedCount)}</th>`).join('')}</tr>`;
   head.innerHTML = staffHeadHtml + slotHeadHtml;
   const rows = activeFields.map(f => ({ key: f.key, label: f.label }));

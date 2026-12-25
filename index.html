@@ -96,6 +96,25 @@
       font-size: 12px;
       font-weight: 600;
     }
+    #dynamicVitalsInputs.grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      align-items: stretch;
+    }
+    #dynamicVitalsInputs .check-pill {
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 0 !important;
+      grid-column: span 2;
+      overflow: hidden;
+    }
+    #dynamicVitalsInputs .check-pill span {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
     .custom-io-box {
       border: 1px solid var(--border); border-radius: 8px; padding: 10px;
       background: #f8fafc; margin-top: 10px;

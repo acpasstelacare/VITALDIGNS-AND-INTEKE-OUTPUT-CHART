@@ -1475,7 +1475,85 @@ function showStaffInfo(text) {
 function formatPrescribedDrug(d) {
   return [d.form, d.name, d.dose].map(x => String(x || '').trim()).filter(Boolean).join(' - ');
 }
+const DEFAULT_DRUG_ROUTES = [
+  { code: 'PO', label: 'PO — Per Os (Oral)' },
+  { code: 'IV', label: 'IV — Intravenous' },
+  { code: 'IM', label: 'IM — Intramuscular' },
+  { code: 'SC / SubQ', label: 'SC / SubQ — Subcutaneous' },
+  { code: 'NG / NGT', label: 'NG / NGT — Nasogastric / Nasogastric Tube' },
+  { code: 'RT', label: "RT — Ryle's Tube" },
+  { code: 'INH / Neb', label: 'INH / Neb — Inhalation / Nebulization' },
+  { code: 'Topical', label: 'Topical — Topical' },
+  { code: 'SL', label: 'SL — Sublingual' },
+  { code: 'PR', label: 'PR — Per Rectum' },
+  { code: 'Nasal', label: 'Nasal — Intranasal' },
+  { code: 'TD / Transdermal', label: 'TD / Transdermal — Transdermal' },
+  { code: 'OU', label: 'OU — Oculus Uterque (Both Eyes)' },
+  { code: 'AU', label: 'AU — Auris Uterque (Both Ears)' },
+  { code: 'Buccal', label: 'Buccal — Buccal' },
+  { code: 'GT / PEG', label: 'GT / PEG — Gastrostomy / PEG' },
+  { code: 'OG / OGT', label: 'OG / OGT — Orogastric Tube' },
+  { code: 'PV', label: 'PV — Per Vaginam' },
+  { code: 'ID', label: 'ID — Intradermal' },
+  { code: 'IO', label: 'IO — Intraosseous' },
+  { code: 'IP', label: 'IP — Intraperitoneal' },
+  { code: 'IT', label: 'IT — Intrathecal' },
+  { code: 'CVP LINE', label: 'CVP LINE — Central Venous Pressure Line' }
+];
 
+let draftCustomRoutes = [];
+
+function getAllDrugRoutes(pt) {
+  const custom = (pt?.customRoutes || []).map(r =>
+    typeof r === 'string' ? { code: r, label: `${r} (Custom)` } : r
+  );
+  const seen = new Set(DEFAULT_DRUG_ROUTES.map(x => x.code.toLowerCase()));
+  const merged = [...DEFAULT_DRUG_ROUTES];
+  custom.forEach(item => {
+    const key = String(item.code || '').trim().toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      merged.push({ code: item.code.trim(), label: item.label || `${item.code.trim()} (Custom)` });
+    }
+  });
+  return merged;
+}
+
+function addDraftCustomRoute() {
+  const codeEl = document.getElementById('newRouteCode');
+  const nameEl = document.getElementById('newRouteName');
+  const code = (codeEl?.value || '').trim().toUpperCase();
+  const fullName = (nameEl?.value || '').trim();
+  if (!code) return alert('Route short code લખો (જેમ કે PICC).');
+
+  const existsDefault = DEFAULT_DRUG_ROUTES.some(r => r.code.toLowerCase() === code.toLowerCase());
+  const existsDraft = draftCustomRoutes.some(r => r.code.toLowerCase() === code.toLowerCase());
+  if (existsDefault || existsDraft) return alert('આ Route પહેલાંથી list માં છે.');
+
+  draftCustomRoutes.push({
+    code,
+    label: fullName ? `${code} — ${fullName}` : `${code} (Custom)`
+  });
+  codeEl.value = '';
+  nameEl.value = '';
+  renderDraftRouteChips();
+}
+
+function removeDraftRoute(idx) {
+  draftCustomRoutes.splice(idx, 1);
+  renderDraftRouteChips();
+}
+
+function renderDraftRouteChips() {
+  const wrap = document.getElementById('draftRouteChips');
+  if (!wrap) return;
+  wrap.innerHTML = draftCustomRoutes.map((r, i) => `
+    <span class="chip in">
+      ${r.label}
+      <button type="button" class="move-btn" title="Remove" onclick="removeDraftRoute(${i})">×</button>
+    </span>
+  `).join('');
+}
 function addDraftDrug() {
   const form = document.getElementById('newDrugForm').value.trim();
   const name = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ').toUpperCase();

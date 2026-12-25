@@ -433,6 +433,15 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
             </div>
             <div id="draftDrugChips" class="chip-row"></div>
           </div>
+          <div class="custom-io-box">
+        <label style="font-size:13px;color:#0f4c81">4. Custom Routes (Default 23 routes ઉપરાંત વધારાના routes)</label>
+        <div class="grid" style="grid-template-columns: 160px 2fr auto;">
+          <div><input id="newRouteCode" placeholder="Short Code (e.g. PICC)" /></div>
+          <div><input id="newRouteName" placeholder="Full Name (optional, e.g. PICC Line)" /></div>
+          <button type="button" class="mini-btn" onclick="addDraftCustomRoute()">+ Add Route</button>
+        </div>
+        <div id="draftRouteChips" class="chip-row"></div>
+      </div>
           <div class="row-actions">
             <button class="success edit-btn" onclick="createOrUpdatePatient()">Save Patient &amp; Apply Fields</button>
           </div>
@@ -527,7 +536,9 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
               <label>Prescribe Drug</label>
               <select id="drugName" onchange="syncDrugTimeInputs()"></select>
             </div>
-            <div><label>Route</label><input id="drugRoute" placeholder="IV / PO" /></div>
+              <div><label>Route</label>
+                <select id="drugRoute"></select>
+              </div>
             <div id="drugStartWrap"><label>Start Time</label><input id="drugStartTime" type="time" /></div>
             <div id="drugEndWrap"><label>End Time</label><input id="drugEndTime" type="time" /></div>
             <div><label>Remarks</label><input id="drugRemark" placeholder="Optional remark" /></div>
@@ -1260,7 +1271,8 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       renderDraftIoChips();
       draftPrescribedDrugs = [...(pt.prescribedDrugs || [])];
       renderDraftDrugChips();
-      
+      draftCustomRoutes = [...(pt.customRoutes || [])];
+      renderDraftRouteChips();
       activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
         `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
       ).join('');
@@ -1292,6 +1304,13 @@ const drugSel = document.getElementById('drugName');
           ? drugList.map((d, i) => `<option value="${i}">${formatPrescribedDrug(d)} (${d.mode === 'period' ? 'Period' : 'Single'})</option>`).join('')
           : '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
         syncDrugTimeInputs();
+        const routeSel = document.getElementById('drugRoute');
+      if (routeSel) {
+        const prevVal = routeSel.value;
+        const routes = getAllDrugRoutes(pt);
+        routeSel.innerHTML = routes.map(r => `<option value="${r.code}">${r.label}</option>`).join('');
+        if (prevVal && routes.some(r => r.code === prevVal)) routeSel.value = prevVal;
+      }
       }
       renderDrugsTable(rec);
       viewMorning.textContent = rec.notes?.morning || '—'; viewEvening.textContent = rec.notes?.evening || '—';

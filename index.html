@@ -273,6 +273,24 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       table.chart-grid th.sticky-col, table.chart-grid td.param-col, table.chart-grid thead th { position: static; }
     }
     .staff-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; z-index: 9999; max-width: 92vw; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+  @media (max-width: 768px) {
+      #dynamicVitalsInputs.grid {
+        display: grid;
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+      }
+      #dynamicVitalsInputs.grid > *,
+      #dynamicVitalsInputs .check-pill {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 0 !important;
+      }
+      #dynamicVitalsInputs .bp-group,
+      #dynamicVitalsInputs .bp-wrap {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>

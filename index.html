@@ -1520,36 +1520,36 @@ function completeDrugEndTime(rowIndex) {
   syncUI();
 }
 function renderDrugsTable(rec) {
-  const tbody = document.querySelector('#drugsTable tbody');
-  const rows = rec.drugs || [];
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
-    return;
-  }
+      const tbody = document.querySelector('#drugsTable tbody');
+      const rows = rec.drugs || [];
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+        return;
+      }
 
-  tbody.innerHTML = rows.map((r, i) => {
-    const needsEnd = r.mode === 'period' && !r.locked;
-    const endCell = needsEnd
-      ? `<input id="endTimeInput_${i}" type="time" style="width:120px" />`
-      : `<span class="locked-cell">${r.endTime || '—'}</span>`;
-    const actionCell = needsEnd
-      ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${i})">Resubmit &amp; Lock</button>`
-      : `<span>🔒 Locked</span>`;
+      tbody.innerHTML = rows.map((r, i) => {
+        const isPeriodPending = r.mode === 'period' && !r.locked;
+        const endCell = isPeriodPending
+          ? `<input id="endTimeInput_${i}" type="time" style="width:125px" />`
+          : `<span class="locked-cell">${r.endTime || '—'}</span>`;
+        const actionCell = isPeriodPending
+          ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${i})">Save End Time</button>`
+          : `<span>🔒 Locked</span>`;
 
-    return `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${r.day || 'Day 1'}</td>
-        <td class="locked-cell">${r.drug}</td>
-        <td class="locked-cell">${r.route || '—'}</td>
-        <td class="locked-cell">${r.startTime || '—'}</td>
-        <td>${endCell}</td>
-        <td class="locked-cell">${r.remark || '—'}</td>
-        <td>${actionCell}</td>
-      </tr>
-    `;
-  }).join('');
-}
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.day || 'Day 1'}</td>
+            <td class="locked-cell">${r.drug}</td>
+            <td class="locked-cell">${r.route || '—'}</td>
+            <td class="locked-cell">${r.startTime || '—'}</td>
+            <td>${endCell}</td>
+            <td class="locked-cell">${r.remark || '—'}</td>
+            <td>${actionCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
 
     

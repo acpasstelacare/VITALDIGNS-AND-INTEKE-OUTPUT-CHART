@@ -406,7 +406,25 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
             </div>
             <div id="draftIoChips" class="chip-row"></div>
           </div>
-
+<div class="custom-io-box">
+            <label style="font-size:13px;color:#0f4c81">3. Patient Prescribed Drugs (અહીં બનેલી દવાઓ જ Tab 3 માં દેખાશે)</label>
+            <div class="grid" style="grid-template-columns: 120px 2fr auto;">
+              <div>
+                <select id="newDrugForm">
+                  <option value="Tab.">Tab.</option>
+                  <option value="Inj.">Inj.</option>
+                  <option value="Cap.">Cap.</option>
+                  <option value="Syp.">Syp.</option>
+                  <option value="Drop">Drop</option>
+                  <option value="Oint.">Oint.</option>
+                  <option value="Neb.">Neb.</option>
+                </select>
+              </div>
+              <div><input id="newDrugName" placeholder="દા.ત. Brevipil" /></div>
+              <button type="button" class="mini-btn" onclick="addDraftDrug()">+ Add Drug</button>
+            </div>
+            <div id="draftDrugChips" class="chip-row"></div>
+          </div>
           <div class="row-actions">
             <button class="success edit-btn" onclick="createOrUpdatePatient()">Save Patient &amp; Apply Fields</button>
           </div>
@@ -760,7 +778,7 @@ function formatVitalValue(key, rawVal) {
     let draftCheckedVitals = new Set(BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key));
     let draftIoIn = [...DEFAULT_IO_IN];
     let draftIoOut = [...DEFAULT_IO_OUT];
-
+    let draftPrescribedDrugs = [];
     const todayIso = toIsoDate(new Date());
     document.getElementById('chartDate').value = todayIso;
     document.getElementById('newPtStartDate').value = todayIso;
@@ -861,7 +879,37 @@ function formatVitalValue(key, rawVal) {
       document.getElementById('customIoLabel').value = '';
       renderDraftIoChips();
     }
+function normalizeDrugKey(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
 
+    function renderDraftDrugChips() {
+      const wrap = document.getElementById('draftDrugChips');
+      if (!wrap) return;
+      wrap.innerHTML = draftPrescribedDrugs.map((d, i) => `
+        <span class="chip in">
+          ${d.form} ${d.name}
+          <button type="button" class="move-btn" title="Remove" onclick="removeDraftDrug(${i})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addDraftDrug() {
+      const form = document.getElementById('newDrugForm').value;
+      const rawName = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ');
+      if (!rawName) return alert('દવાનું નામ લખો.');
+      const key = normalizeDrugKey(`${form}${rawName}`);
+      const exists = draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}`) === key);
+      if (exists) return alert('આ દવા પહેલાંથી ઉમેરાયેલી છે.');
+      draftPrescribedDrugs.push({ form, name: rawName });
+      document.getElementById('newDrugName').value = '';
+      renderDraftDrugChips();
+    }
+
+    function removeDraftDrug(idx) {
+      draftPrescribedDrugs.splice(idx, 1);
+      renderDraftDrugChips();
+    }
     function defaultStore() {
       return {
         activePatientId: 'PT-101',
@@ -1177,7 +1225,9 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       draftIoOut = [...(pt.ioOutFields || DEFAULT_IO_OUT)];
       renderFieldCheckboxes();
       renderDraftIoChips();
-
+      draftPrescribedDrugs = [...(pt.prescribedDrugs || [])];
+      renderDraftDrugChips();
+      
       activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
         `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
       ).join('');

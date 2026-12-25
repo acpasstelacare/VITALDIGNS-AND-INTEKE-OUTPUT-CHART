@@ -71,7 +71,31 @@
       width: auto !important; padding: 1px 4px !important; background: transparent !important;
       color: var(--primary) !important; font-size: 12px !important; font-weight: 700 !important; line-height: 1;
     }
-
+.vitals-grid,
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px 12px;
+      align-items: end;
+    }
+    .vital-check-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .vital-check-box label {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .custom-io-box {
       border: 1px solid var(--border); border-radius: 8px; padding: 10px;
       background: #f8fafc; margin-top: 10px;

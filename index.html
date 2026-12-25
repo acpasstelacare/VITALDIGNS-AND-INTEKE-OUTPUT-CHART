@@ -172,6 +172,12 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     #ioTable th.sticky-col, #ioTable td.param-col { position: sticky; left: 0; z-index: 3; width: 110px; min-width: 110px; max-width: 125px; text-align: left; background: #f8fafc; border-right: 2px solid var(--grid); }
     #ioTable thead th.sticky-col { background: #cbd5e1; z-index: 4; }
     #ioTable th.th-in, #ioTable th.th-out { min-width: 68px; }
+    .io-entry-groups { display: flex; flex-direction: column; gap: 12px; }
+    .io-group-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    @media (max-width: 768px) {
+      .io-group-row { grid-template-columns: 1fr; }
+      .io-group-row > div, .io-group-row select, .io-group-row input { width: 100%; }
+    }
     #ioTable th:last-child, #ioTable td:last-child { min-width: 96px; width: 105px; font-weight: 700; }
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
@@ -925,10 +931,15 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
 
       document.getElementById('dynamicIoInputs').innerHTML =
-        `<div><label>Hour Slot</label><select id="ioSlot"></select></div>` +
-        inFields.map(f => `<div><label style="color:#0f4c81">IN: ${f.label}</label><input id="ioIn_${f.key}" type="number" placeholder="0" /></div>`).join('') +
-        outFields.map(f => `<div><label style="color:#b45309">OUT: ${f.label}</label><input id="ioOut_${f.key}" type="number" placeholder="0" /></div>`).join('');
-
+      `<div class="io-entry-groups">` +
+        `<div class="io-group-row">` +
+          `<div><label>Hour Slot</label><select id="ioSlot"></select></div>` +
+          inFields.map(f => `<div><label style="color:#0f4c81">IN: ${f.label}</label><input id="ioIn_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+        `</div>` +
+        `<div class="io-group-row">` +
+          outFields.map(f => `<div><label style="color:#b45309">OUT: ${f.label}</label><input id="ioOut_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+        `</div>` +
+      `</div>`;
       document.getElementById('ioGridHead').innerHTML = `<tr>
         <th rowspan="2" class="sticky-col">TIME</th>
         <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>

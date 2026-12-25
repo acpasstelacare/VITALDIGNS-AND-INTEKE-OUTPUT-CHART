@@ -516,8 +516,22 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
         <div class="card entry-card">
           <h3><span>Drugs &amp; Lines Entry</span><span id="drugsDayBadge" class="day-badge">Day 1</span></h3>
           <div class="grid">
-            <div><label>Lines / Tubes</label><input id="linesInfo" placeholder="IV Day 2, RT Day 5" /></div>
-            <div><label>Drug Name</label><input id="drugName" placeholder="Tab. Brevipil" /></div>
+            <div><label>Days</label><input id="linesInfo" placeholder="Day 1 / IV Day 2, RT Day 5" /></div>
+            <div>
+              <label>Prescribed Drugs</label>
+              <div style="display:grid;grid-template-columns:100px 1fr;gap:6px">
+                <select id="drugForm">
+                  <option value="Tab.">Tab.</option>
+                  <option value="Inj.">Inj.</option>
+                  <option value="Cap.">Cap.</option>
+                  <option value="Syp.">Syp.</option>
+                  <option value="Drop">Drop</option>
+                  <option value="Oint.">Oint.</option>
+                  <option value="Neb.">Neb.</option>
+                </select>
+                <select id="drugName"></select>
+              </div>
+            </div>
             <div><label>Route</label><input id="drugRoute" placeholder="PO" /></div>
             <div><label>Dose</label><input id="drugDose" placeholder="500 mg (1-0-1)" /></div>
             <div><label>Time</label><input id="drugTime" placeholder="8AM, 8PM" /></div>
@@ -1255,7 +1269,16 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
 
       buildDynamicIOUI(pt, rec);
       const ioOpen = populateSlotSelect('ioSlot', rec.ioLockedCount, 'ioNextLabel', 'I/O');
-
+const drugSel = document.getElementById('drugName');
+      const drugList = pt.prescribedDrugs || [];
+      if (drugSel) {
+        drugSel.innerHTML = drugList.length
+          ? drugList.map(d => {
+              const label = [d.form, d.name, d.dose].filter(Boolean).join(' ');
+              return `<option value="${label}">${label}</option>`;
+            }).join('')
+          : '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
+      }
       drugsTable.querySelector('tbody').innerHTML = (rec.drugs || []).map((r,i)=>`<tr><td>${i+1}</td><td>${r.time}</td><td>${r.drug}</td><td>${r.route}</td><td>${r.dose}</td><td>${r.sched}</td><td>${r.lines}</td><td>${r.staff}</td></tr>`).join('');
       viewMorning.textContent = rec.notes?.morning || '—'; viewEvening.textContent = rec.notes?.evening || '—';
       viewNight.textContent = rec.notes?.night || '—'; viewDoc.textContent = rec.notes?.doc || '—';
@@ -1373,11 +1396,23 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
     }
 
    function saveDrugEntry() {
-  const st = getStore(); const pt = st.patients[st.activePatientId];
-  const rec = getDayRecord(pt, chartDate.value || todayIso, true);
-  rec.drugs.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), drug: drugName.value.trim(), route: drugRoute.value.trim(), dose: drugDose.value.trim(), sched: drugTime.value.trim(), lines: lineInfo.value.trim(), staff: formatStaffLabel(session.userId, session.userName) });
-  saveStore(st); syncUI();
-}
+      const st = getStore(); const pt = st.patients[st.activePatientId];
+      const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+      const chosenDrug = (document.getElementById('drugName')?.value || '').trim();
+      if (!chosenDrug) return alert('પહેલાં Patient Creation માં Drug બનાવો અને પસંદ કરો.');
+      const formPrefix = (document.getElementById('drugForm')?.value || '').trim();
+      const drugLabel = chosenDrug.startsWith(formPrefix) ? chosenDrug : `${formPrefix} ${chosenDrug}`.trim();
+      rec.drugs.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        drug: drugLabel,
+        route: drugRoute.value.trim(),
+        dose: drugDose.value.trim(),
+        sched: drugTime.value.trim(),
+        lines: linesInfo.value.trim(),
+        staff: formatStaffLabel(session.userId, session.userName)
+      });
+      saveStore(st); syncUI();
+    }
     function saveNotesEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);

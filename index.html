@@ -170,8 +170,9 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     #ioTable th, #ioTable td { border: 1px solid var(--grid); padding: 6px 8px; text-align: center; white-space: nowrap; overflow: visible; text-overflow: clip; }
     #ioTable thead { position: static; }
     #ioTable thead tr:nth-child(1) th { position: sticky; top: 0; z-index: 6; background-clip: padding-box; border: 1px solid #1e293b !important; }
-    #ioTable thead tr:nth-child(2) th { position: sticky; top: 28px; z-index: 6; background-clip: padding-box; border: 1px solid #1e293b !important; }
-    #ioTable thead th.sticky-col { position: sticky; left: 0; top: 0; z-index: 8; background: #cbd5e1; border: 1px solid #1e293b !important; }
+    #ioTable thead tr:nth-child(2) th { position: sticky; top: 28px; z-index: 5; background-clip: padding-box; border: 1px solid #1e293b !important; }
+    #ioTable thead th.sticky-col { position: sticky; left: 0; top: 0; z-index: 9 !important; background: #cbd5e1 !important; border: 1px solid #1e293b !important; box-shadow: inset -1px 0 0 #1e293b, inset 0 -1px 0 #1e293b; }
+    #ioTable td.sticky-col { position: sticky; left: 0; z-index: 4; background: #f8fafc; }
     #ioTable th.th-in, #ioTable th.th-out { min-width: 68px; }
     .io-entry-layout { display: flex; flex-direction: column; gap: 12px; }
     .io-slot-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; max-width: 280px; }

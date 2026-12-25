@@ -172,11 +172,20 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     #ioTable th.sticky-col, #ioTable td.param-col { position: sticky; left: 0; z-index: 3; width: 110px; min-width: 110px; max-width: 125px; text-align: left; background: #f8fafc; border-right: 2px solid var(--grid); }
     #ioTable thead th.sticky-col { background: #cbd5e1; z-index: 4; }
     #ioTable th.th-in, #ioTable th.th-out { min-width: 68px; }
-    .io-entry-groups { display: flex; flex-direction: column; gap: 12px; }
-    .io-group-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .io-entry-layout { display: flex; flex-direction: column; gap: 12px; }
+    .io-slot-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; max-width: 280px; }
+    .io-boxes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .io-box-intake { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 12px; }
+    .io-box-output { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px; padding: 12px; }
+    .io-box-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 10px; }
+    .io-box-intake .io-box-title { color: #0f4c81; }
+    .io-box-output .io-box-title { color: #b45309; }
+    .io-sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; }
+    .io-sub-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; }
     @media (max-width: 768px) {
-      .io-group-row { grid-template-columns: 1fr; }
-      .io-group-row > div, .io-group-row select, .io-group-row input { width: 100%; }
+      .io-slot-box { max-width: 100%; }
+      .io-boxes-grid { grid-template-columns: 1fr; }
+      .io-sub-grid { grid-template-columns: 1fr; }
     }
     #ioTable th:last-child, #ioTable td:last-child { min-width: 96px; width: 105px; font-weight: 700; }
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
@@ -930,24 +939,35 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       const inFields = pt.ioInFields || DEFAULT_IO_IN;
       const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
 
-      document.getElementById('dynamicIoInputs').innerHTML =
-      `<div class="io-entry-groups">` +
-        `<div class="io-group-row">` +
-          `<div><label>Hour Slot</label><select id="ioSlot"></select></div>` +
-          inFields.map(f => `<div><label style="color:#0f4c81">IN: ${f.label}</label><input id="ioIn_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+     document.getElementById('dynamicIoInputs').innerHTML =
+      `<div class="io-entry-layout">` +
+        `<div class="io-slot-box">` +
+          `<label>Hour Slot</label><select id="ioSlot"></select>` +
         `</div>` +
-        `<div class="io-group-row">` +
-          outFields.map(f => `<div><label style="color:#b45309">OUT: ${f.label}</label><input id="ioOut_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+        `<div class="io-boxes-grid">` +
+          `<div class="io-box-intake">` +
+            `<div class="io-box-title">Intake (ml)</div>` +
+            `<div class="io-sub-grid">` +
+              inFields.map(f => `<div class="io-sub-box"><label style="color:#0f4c81">IN: ${f.label}</label><input id="ioIn_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+            `</div>` +
+          `</div>` +
+          `<div class="io-box-output">` +
+            `<div class="io-box-title">Output (ml)</div>` +
+            `<div class="io-sub-grid">` +
+              outFields.map(f => `<div class="io-sub-box"><label style="color:#b45309">OUT: ${f.label}</label><input id="ioOut_${f.key}" type="number" placeholder="0" /></div>`).join('') +
+            `</div>` +
+          `</div>` +
         `</div>` +
+      `</div>`;
       `</div>`;
       document.getElementById('ioGridHead').innerHTML = `<tr>
         <th rowspan="2" class="sticky-col">TIME</th>
         <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
         <th colspan="${outFields.length + 1}" class="th-out">OUTPUT (ml)</th>
-        <th rowspan="2">BAL</th>
+        <th rowspan="2">BALANCE</th>
       </tr><tr>
-        ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOT IN</th>
-        ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOT OUT</th>
+        ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOTAL IN</th>
+        ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOTAL OUT</th>
       </tr>`;
 
       const ioBody = document.getElementById('ioGridBody');

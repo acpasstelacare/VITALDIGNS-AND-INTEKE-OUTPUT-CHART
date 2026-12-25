@@ -408,7 +408,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
           </div>
 <div class="custom-io-box">
             <label style="font-size:13px;color:#0f4c81">3. Patient Prescribed Drugs (અહીં બનેલી દવાઓ જ Tab 3 માં દેખાશે)</label>
-            <div class="grid" style="grid-template-columns: 120px 2fr auto;">
+            <div class="grid" style="grid-template-columns: 110px 2fr 120px auto;">
               <div>
                 <select id="newDrugForm">
                   <option value="Tab.">Tab.</option>
@@ -421,6 +421,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
                 </select>
               </div>
               <div><input id="newDrugName" placeholder="દા.ત. Brevipil" /></div>
+              <div><input id="newDrugDose" placeholder="500mg" /></div>
               <button type="button" class="mini-btn" onclick="addDraftDrug()">+ Add Drug</button>
             </div>
             <div id="draftDrugChips" class="chip-row"></div>
@@ -888,7 +889,7 @@ function normalizeDrugKey(str) {
       if (!wrap) return;
       wrap.innerHTML = draftPrescribedDrugs.map((d, i) => `
         <span class="chip in">
-          ${d.form} ${d.name}
+         ${[d.form, d.name, d.dose].filter(Boolean).join(' ')}
           <button type="button" class="move-btn" title="Remove" onclick="removeDraftDrug(${i})">×</button>
         </span>
       `).join('');
@@ -897,12 +898,14 @@ function normalizeDrugKey(str) {
     function addDraftDrug() {
       const form = document.getElementById('newDrugForm').value;
       const rawName = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ');
+      const dose = document.getElementById('newDrugDose').value.trim().replace(/\s+/g, ' ');
       if (!rawName) return alert('દવાનું નામ લખો.');
-      const key = normalizeDrugKey(`${form}${rawName}`);
-      const exists = draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}`) === key);
+      const key = normalizeDrugKey(`${form}${rawName}${dose}`);
+      const exists = draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}${d.dose || ''}`) === key);
       if (exists) return alert('આ દવા પહેલાંથી ઉમેરાયેલી છે.');
-      draftPrescribedDrugs.push({ form, name: rawName });
+      draftPrescribedDrugs.push({ form, name: rawName, dose });
       document.getElementById('newDrugName').value = '';
+      document.getElementById('newDrugDose').value = '';
       renderDraftDrugChips();
     }
 
@@ -1286,6 +1289,7 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
         customVitalFields: [...draftCustomVitals],
         ioInFields: [...draftIoIn],
         ioOutFields: [...draftIoOut],
+        prescribedDrugs: [...draftPrescribedDrugs],
         recordsByDate: ex ? (ex.recordsByDate || {}) : {}
       };
       st.activePatientId = id; saveStore(st); syncUI(); switchTab('vitals', document.getElementById('tabBtn-vitals'));

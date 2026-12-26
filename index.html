@@ -1827,8 +1827,7 @@ function startDrugLockCycle(rowIndex, isNewEntry = false) {
   }
 
  const ok = confirm(
-    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${formatTimeAmPm(row.startTime)}${row.endTime ? `\nEnd: ${formatTimeAmPm(row.endTime)}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).`
-  );
+    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${formatTimeAmPm(row.startTime)}${row.endTime ? `\nEnd: ${formatTimeAmPm(row.endTime)}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).` );
   if (!ok) {
     if (isNewEntry) { saveStore(st); syncUI(); }
     return;

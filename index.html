@@ -435,12 +435,15 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
               <div><input id="newDrugName" placeholder="PENTOPRAZOLE" /></div>
               <div><input id="newDrugDose" placeholder="5ML" /></div>
               <div><input id="newDrugStartDate" type="date" /></div>
+              
               <div>
                 <select id="newDrugMode">
+                  <option value="">-- Select Mode --</option>
                   <option value="single">Single Time</option>
                   <option value="period">Time Period</option>
                 </select>
               </div>
+              
               <button type="button" class="mini-btn" onclick="addDraftDrug()">+ Add Drug</button>
             </div>
             <div id="draftDrugChips" class="chip-row"></div>
@@ -949,18 +952,31 @@ function normalizeDrugKey(str) {
 }
 
     function addDraftDrug() {
-      const form = document.getElementById('newDrugForm').value;
-      const rawName = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ');
-      const dose = document.getElementById('newDrugDose').value.trim().replace(/\s+/g, ' ');
-      if (!rawName) return alert('દવાનું નામ લખો.');
-      const key = normalizeDrugKey(`${form}${rawName}${dose}`);
-      const exists = draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}${d.dose || ''}`) === key);
-      if (exists) return alert('આ દવા પહેલાંથી ઉમેરાયેલી છે.');
-      draftPrescribedDrugs.push({ form, name: rawName, dose });
-      document.getElementById('newDrugName').value = '';
-      document.getElementById('newDrugDose').value = '';
-      renderDraftDrugChips();
-    }
+  const form = document.getElementById('newDrugForm').value.trim();
+  const name = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const dose = document.getElementById('newDrugDose').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const startDate = document.getElementById('newDrugStartDate').value || (document.getElementById('chartDate').value || todayIso);
+  const rawMode = document.getElementById('newDrugMode').value || '';
+  if (!name) return alert('દવાનું નામ લખો.');
+
+  let mode = 'single';
+  if (['Inf', 'Neb'].includes(form)) {
+    mode = 'period';
+  } else if (form === 'Inj') {
+    if (!rawMode) return alert('Inj માટે Single Time અથવા Time Period manually select કરવું ફરજિયાત છે.');
+    mode = rawMode;
+  }
+
+  const key = normalizeDrugKey(`${form}${name}${dose}`);
+  if (draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}${d.dose || ''}`) === key)) {
+    return alert('આ દવા પહેલાંથી ઉમેરાયેલી છે.');
+  }
+
+  draftPrescribedDrugs.push({ form, name, dose, startDate, mode });
+  document.getElementById('newDrugName').value = '';
+  document.getElementById('newDrugDose').value = '';
+  renderDraftDrugChips();
+}
 
     function removeDraftDrug(idx) {
       draftPrescribedDrugs.splice(idx, 1);
@@ -1454,8 +1470,10 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
   const startTime = (document.getElementById('drugStartTime').value || '').trim();
   if (!startTime) return alert('Start Time ફરજિયાત છે.');
 
-  const isPeriod = drug.mode === 'period';
+ const form = String(drug.form || '').trim();
+  const isPeriod = ['Inf', 'Neb'].includes(form) || drug.mode === 'period';
   const endTime = isPeriod ? (document.getElementById('drugEndTime').value || '').trim() : '';
+  if (isPeriod && !endTime) return alert(`${form} માટે Start Time અને End Time બંને ફરજિયાત છે.`);
   const dayInfo = computeServiceDay(drug.startDate || pt.serviceStartDate || todayIso, activeDate);
 
   rec.drugs.push({
@@ -1607,10 +1625,15 @@ function syncDrugTimeInputs() {
   const pt = getActivePatient();
   const idx = Number(document.getElementById('drugName')?.value ?? -1);
   const drug = (pt.prescribedDrugs || [])[idx];
-  const isPeriod = drug?.mode === 'period';
+  const form = String(drug?.form || '').trim();
+  const isPeriod = ['Inf', 'Neb'].includes(form) || drug?.mode === 'period';
+  const endEl = document.getElementById('drugEndTime');
   document.getElementById('drugStartWrap').classList.remove('hidden');
   document.getElementById('drugEndWrap').classList.toggle('hidden', !isPeriod);
-  if (!isPeriod) document.getElementById('drugEndTime').value = '';
+  if (endEl) {
+    endEl.required = isPeriod;
+    if (!isPeriod) endEl.value = '';
+  }
 }
 function completeDrugEndTime(rowIndex) {
   const st = getStore();

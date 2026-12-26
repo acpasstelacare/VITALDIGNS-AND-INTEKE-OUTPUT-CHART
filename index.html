@@ -133,6 +133,10 @@
   max-width: 92vw;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
+    .lock-bar-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lock-progress { width: 90px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.lock-progress > i { display: block; height: 100%; width: 0%; background: #b45309; transition: width 0.25s linear; }
+    
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px;
@@ -1506,8 +1510,12 @@ const form = String(drug.form || '').trim();
   document.getElementById('drugStartTime').value = '';
   document.getElementById('drugEndTime').value = '';
   document.getElementById('drugRemark').value = '';
+  const newIdx = rec.drugs.length - 1;
+  rowObj = rec.drugs[newIdx];
+  rowObj.locked = false;
   saveStore(st);
   syncUI();
+  startDrugLockCycle(newIdx, true);
 }
     function saveNotesEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
@@ -1676,6 +1684,30 @@ function renderDrugsTable(rec) {
       }
 
       tbody.innerHTML = rows.map((r, i) => {
+        const isPendingLock = Boolean(r.pendingLockUntil) && !r.locked;
+        if (isPendingLock) {
+          const remMs = Math.max(0, r.pendingLockUntil - Date.now());
+          const remSec = Math.max(1, Math.ceil(remMs / 1000));
+          const pct = Math.min(100, Math.max(0, ((20000 - remMs) / 20000) * 100));
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${r.day || 'Day 1'}</td>
+              <td class="locked-cell">${r.drug}</td>
+              <td class="locked-cell">${r.route || '—'}</td>
+              <td class="locked-cell">${r.startTime || '—'}</td>
+              <td class="locked-cell">${r.endTime || '—'}</td>
+              <td class="locked-cell">${r.remark || '—'}</td>
+              <td>
+                <div class="lock-bar-wrap">
+                  <span class="lock-progress"><i id="lockBar_${i}" style="width:${pct}%"></i></span>
+                  <span id="lockSec_${i}" style="font-size:11px;font-weight:700">${remSec}s</span>
+                  <button type="button" class="mini-btn warn" onclick="cancelDrugLock(${i})">Cancel / Update</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
         const isPeriodPending = r.mode === 'period' && !r.locked;
         const endCell = isPeriodPending
           ? `<input id="endTimeInput_${i}" type="time" style="width:125px" />`
@@ -1698,7 +1730,82 @@ function renderDrugsTable(rec) {
         `;
       }).join('');
     }
+const drugLockTimers = {};
 
+function startDrugLockCycle(rowIndex, isNewEntry = false) {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+  const row = rec.drugs[rowIndex];
+  if (!row) return;
+
+  if (row.mode === 'period' && !row.endTime) {
+    const inp = document.getElementById(`endTimeInput_${rowIndex}`);
+    const val = (inp?.value || '').trim();
+    if (!val) return alert('End Time નાખો.');
+    row.endTime = val;
+  }
+
+  const ok = confirm(
+    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${row.startTime || '—'}${row.endTime ? `\nEnd: ${row.endTime}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).`
+  );
+  if (!ok) {
+    if (isNewEntry) { saveStore(st); syncUI(); }
+    return;
+  }
+
+  const key = `${chartDate.value || todayIso}_${rowIndex}`;
+  if (drugLockTimers[key]) return;
+
+  row.pendingLockUntil = Date.now() + 20000;
+  saveStore(st);
+  syncUI();
+
+  drugLockTimers[key] = setInterval(() => {
+    const curSt = getStore();
+    const curPt = curSt.patients[curSt.activePatientId];
+    const curRec = getDayRecord(curPt, chartDate.value || todayIso, false);
+    const curRow = curRec.drugs[rowIndex];
+    if (!curRow || !curRow.pendingLockUntil) {
+      clearInterval(drugLockTimers[key]);
+      delete drugLockTimers[key];
+      return;
+    }
+
+    const remMs = curRow.pendingLockUntil - Date.now();
+    const pct = Math.min(100, Math.max(0, ((20000 - remMs) / 20000) * 100));
+    const bar = document.getElementById(`lockBar_${rowIndex}`);
+    const txt = document.getElementById(`lockSec_${rowIndex}`);
+    if (bar) bar.style.width = `${pct}%`;
+    if (txt) txt.textContent = `${Math.max(1, Math.ceil(remMs / 1000))}s`;
+
+    if (remMs <= 0) {
+      clearInterval(drugLockTimers[key]);
+      delete drugLockTimers[key];
+      delete curRow.pendingLockUntil;
+      curRow.locked = true;
+      saveStore(curSt);
+      syncUI();
+    }
+  }, 250);
+}
+
+function cancelDrugLock(rowIndex) {
+  const key = `${chartDate.value || todayIso}_${rowIndex}`;
+  if (drugLockTimers[key]) {
+    clearInterval(drugLockTimers[key]);
+    delete drugLockTimers[key];
+  }
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const rec = getDayRecord(pt, chartDate.value || todayIso, false);
+  const row = rec.drugs[rowIndex];
+  if (!row) return;
+  delete row.pendingLockUntil;
+  row.locked = false;
+  saveStore(st);
+  syncUI();
+}
 
     
   </script>

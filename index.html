@@ -133,9 +133,20 @@
   max-width: 92vw;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
+
     .lock-bar-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .lock-progress { width: 90px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
 .lock-progress > i { display: block; height: 100%; width: 0%; background: #b45309; transition: width 0.25s linear; }
+.drug-sep-row td { padding: 3px 0 !important; background: #e2e8f0 !important; border: none !important; height: 6px; }
+.drug-grp-0 td { background: #f8fafc !important; }
+.drug-grp-1 td { background: #f0f9ff !important; }
+.drug-grp-2 td { background: #fefce8 !important; }
+.drug-grp-3 td { background: #f0fdf4 !important; }
+.drug-grp-4 td { background: #fdf2f8 !important; }
+@media print {
+  .drug-sep-row td { -webkit-print-color-adjust: exact; print-color-adjust: exact; height: 4px; }
+  .drug-grp-0 td, .drug-grp-1 td, .drug-grp-2 td, .drug-grp-3 td, .drug-grp-4 td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
     
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
@@ -1545,6 +1556,36 @@ function showStaffInfo(text) {
   clearTimeout(staffToastTimer);
   staffToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
 }
+    function formatTimeAmPm(t) {
+  const s = String(t || '').trim();
+  if (!s) return '—';
+  if (/AM|PM$/i.test(s)) return s.toUpperCase();
+  const m = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return s;
+  let h = parseInt(m[1], 10);
+  const min = m[2];
+  if (h === 24) h = 0;
+  const ap = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, '0')}:${min} ${ap}`;
+}
+
+function timeToMinutes(t) {
+  const s = String(t || '').trim();
+  if (!s) return Number.MAX_SAFE_INTEGER;
+  const m12 = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (m12) {
+    let h = parseInt(m12[1], 10);
+    const min = parseInt(m12[2], 10);
+    const ap = m12[3].toUpperCase();
+    if (ap === 'AM' && h === 12) h = 0;
+    if (ap === 'PM' && h !== 12) h += 12;
+    return h * 60 + min;
+  }
+  const m24 = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (m24) return parseInt(m24[1], 10) * 60 + parseInt(m24[2], 10);
+  return Number.MAX_SAFE_INTEGER;
+}
 function formatPrescribedDrug(d) {
   return [d.form, d.name, d.dose].map(x => String(x || '').trim()).filter(Boolean).join(' - ');
 }
@@ -1668,68 +1709,107 @@ function completeDrugEndTime(rowIndex) {
 
   const input = document.getElementById(`endTimeInput_${rowIndex}`);
   const endTime = (input?.value || '').trim();
-  if (!endTime) return alert('End Time નાખો.');
+
 
   row.endTime = endTime;
-  row.locked = true;
+  row.locked = false;
   saveStore(st);
-  syncUI();
+  startDrugLockCycle(rowIndex, false);
 }
 function renderDrugsTable(rec) {
-      const tbody = document.querySelector('#drugsTable tbody');
-      const rows = rec.drugs || [];
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+  const tbody = document.querySelector('#drugsTable tbody');
+  const rows = rec.drugs || [];
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+    return;
+  }
+
+  const groupsMap = new Map();
+  rows.forEach((r, origIdx) => {
+    const key = String(r.drug || '').trim() || 'UNSPECIFIED';
+    if (!groupsMap.has(key)) groupsMap.set(key, []);
+    groupsMap.get(key).push({ r, origIdx });
+  });
+
+  const groups = [...groupsMap.values()].map(items =>
+    items.sort((a, b) => timeToMinutes(a.r.startTime) - timeToMinutes(b.r.startTime))
+  );
+
+  const htmlParts = [];
+  groups.forEach((items, gIdx) => {
+    const grpClass = `drug-grp-${gIdx % 5}`;
+    items.forEach(({ r, origIdx }, subIdx) => {
+      const srNo = `${gIdx + 1}.${subIdx + 1}`;
+      const startDisp = formatTimeAmPm(r.startTime);
+      const isPendingLock = Boolean(r.pendingLockUntil) && !r.locked;
+      const isPeriodOpen = r.mode === 'period' && !r.locked && !isPendingLock;
+
+      const remarkCell = r.locked
+        ? `<td>${r.remark || '—'}</td>`
+        : `<td><input id="remarkInput_${origIdx}" value="${String(r.remark || '').replace(/"/g, '&quot;')}" placeholder="Reaction / issue" style="width:140px" onchange="updateDrugRemark(${origIdx}, this.value)" /></td>`;
+
+      if (isPendingLock) {
+        const remMs = Math.max(0, r.pendingLockUntil - Date.now());
+        const remSec = Math.max(1, Math.ceil(remMs / 1000));
+        const pct = Math.min(100, Math.max(0, ((20000 - remMs) / 20000) * 100));
+        htmlParts.push(`
+          <tr class="${grpClass}">
+            <td>${srNo}</td>
+            <td>${r.day || 'Day 1'}</td>
+            <td>${r.drug}</td>
+            <td>${r.route || '—'}</td>
+            <td>${startDisp}</td>
+            <td>${formatTimeAmPm(r.endTime)}</td>
+            ${remarkCell}
+            <td>
+              <div class="lock-bar-wrap">
+                <span class="lock-progress"><i id="lockBar_${origIdx}" style="width:${pct}%"></i></span>
+                <span id="lockSec_${origIdx}" style="font-size:11px;font-weight:700">${remSec}s</span>
+                <button type="button" class="mini-btn warn" onclick="cancelDrugLock(${origIdx})">Cancel / Update</button>
+              </div>
+            </td>
+          </tr>
+        `);
         return;
       }
 
-      tbody.innerHTML = rows.map((r, i) => {
-        const isPendingLock = Boolean(r.pendingLockUntil) && !r.locked;
-        if (isPendingLock) {
-          const remMs = Math.max(0, r.pendingLockUntil - Date.now());
-          const remSec = Math.max(1, Math.ceil(remMs / 1000));
-          const pct = Math.min(100, Math.max(0, ((20000 - remMs) / 20000) * 100));
-          return `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${r.day || 'Day 1'}</td>
-              <td class="locked-cell">${r.drug}</td>
-              <td class="locked-cell">${r.route || '—'}</td>
-              <td class="locked-cell">${r.startTime || '—'}</td>
-              <td class="locked-cell">${r.endTime || '—'}</td>
-              <td class="locked-cell">${r.remark || '—'}</td>
-              <td>
-                <div class="lock-bar-wrap">
-                  <span class="lock-progress"><i id="lockBar_${i}" style="width:${pct}%"></i></span>
-                  <span id="lockSec_${i}" style="font-size:11px;font-weight:700">${remSec}s</span>
-                  <button type="button" class="mini-btn warn" onclick="cancelDrugLock(${i})">Cancel / Update</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }
-        const isPeriodPending = r.mode === 'period' && !r.locked;
-        const endCell = isPeriodPending
-          ? `<input id="endTimeInput_${i}" type="time" style="width:125px" />`
-          : `<span class="locked-cell">${r.endTime || '—'}</span>`;
-        const actionCell = isPeriodPending
-          ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${i})">Save End Time</button>`
-          : `<span>🔒 Locked</span>`;
+      const endCell = isPeriodOpen
+        ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
+        : `<span>${formatTimeAmPm(r.endTime)}</span>`;
 
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${r.day || 'Day 1'}</td>
-            <td class="locked-cell">${r.drug}</td>
-            <td class="locked-cell">${r.route || '—'}</td>
-            <td class="locked-cell">${r.startTime || '—'}</td>
-            <td>${endCell}</td>
-            <td class="locked-cell">${r.remark || '—'}</td>
-            <td>${actionCell}</td>
-          </tr>
-        `;
-      }).join('');
+      const actionCell = isPeriodOpen
+        ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${origIdx})">Save End Time</button>`
+        : (r.locked ? `<span>🔒 Locked</span>` : `<button type="button" class="mini-btn edit-btn" onclick="startDrugLockCycle(${origIdx}, false)">Lock</button>`);
+
+      htmlParts.push(`
+        <tr class="${grpClass}">
+          <td>${srNo}</td>
+          <td>${r.day || 'Day 1'}</td>
+          <td>${r.drug}</td>
+          <td>${r.route || '—'}</td>
+          <td>${startDisp}</td>
+          <td>${endCell}</td>
+          ${remarkCell}
+          <td>${actionCell}</td>
+        </tr>
+      `);
+    });
+
+    if (gIdx < groups.length - 1) {
+      htmlParts.push(`<tr class="drug-sep-row"><td colspan="8"></td></tr>`);
     }
+  });
+
+  tbody.innerHTML = htmlParts.join('');
+}
+    function updateDrugRemark(rowIndex, val) {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+  if (!rec.drugs[rowIndex] || rec.drugs[rowIndex].locked) return;
+  rec.drugs[rowIndex].remark = String(val || '').trim();
+  saveStore(st);
+}
 const drugLockTimers = {};
 
 function startDrugLockCycle(rowIndex, isNewEntry = false) {
@@ -1742,13 +1822,13 @@ function startDrugLockCycle(rowIndex, isNewEntry = false) {
   if (row.mode === 'period' && !row.endTime) {
     const inp = document.getElementById(`endTimeInput_${rowIndex}`);
     const val = (inp?.value || '').trim();
-    if (!val) return alert('End Time નાખો.');
+  
     row.endTime = val;
   }
 
   const ok = confirm(
-    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${row.startTime || '—'}${row.endTime ? `\nEnd: ${row.endTime}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).`
-  );
+ Start: ${formatTimeAmPm(row.startTime)}${row.endTime ? `\nEnd: ${formatTimeAmPm(row.endTime)}` : ''}
+
   if (!ok) {
     if (isNewEntry) { saveStore(st); syncUI(); }
     return;

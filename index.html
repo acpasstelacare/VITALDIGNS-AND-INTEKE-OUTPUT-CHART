@@ -410,7 +410,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
             <label style="font-size:13px;color:#0f4c81">3. Patient Prescribed Drugs (Start Date &amp; Single Time / Time Period)</label>
             <div class="grid" style="grid-template-columns: 100px 2fr 110px 145px 140px auto;">
               <div>
-                <select id="newDrugForm">
+                <select id="newDrugForm" onchange="syncNewDrugFormMode()">
   <option value="Tab">Tab — Tablet</option>
   <option value="Cap">Cap — Capsule</option>
   <option value="Inj">Inj — Injection</option>
@@ -950,7 +950,24 @@ function normalizeDrugKey(str) {
     `;
   }).join('');
 }
+function syncNewDrugFormMode() {
+  const form = (document.getElementById('newDrugForm')?.value || '').trim();
+  const modeSel = document.getElementById('newDrugMode');
+  if (!modeSel) return;
 
+  if (['Inf', 'Neb'].includes(form)) {
+    modeSel.value = 'period';
+    modeSel.disabled = true;
+  } else if (form === 'Inj') {
+    modeSel.disabled = false;
+    if (modeSel.value !== 'single' && modeSel.value !== 'period') {
+      modeSel.value = '';
+    }
+  } else {
+    modeSel.value = 'single';
+    modeSel.disabled = true;
+  }
+}
     function addDraftDrug() {
   const form = document.getElementById('newDrugForm').value.trim();
   const name = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ').toUpperCase();

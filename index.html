@@ -1313,8 +1313,8 @@ const drugSel = document.getElementById('drugName');
       const drugList = pt.prescribedDrugs || [];
       if (drugSel) {
         drugSel.innerHTML = drugList.length
-          ? drugList.map((d, i) => `<option value="${i}">${formatPrescribedDrug(d)} (${d.mode === 'period' ? 'Period' : 'Single'})</option>`).join('')
-          : '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
+        ? drugList.map((d, i) => `<option value="${i}">${formatPrescribedDrug(d)}</option>`).join('')
+        : '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
         syncDrugTimeInputs();
         const routeSel = document.getElementById('drugRoute');
       if (routeSel) {

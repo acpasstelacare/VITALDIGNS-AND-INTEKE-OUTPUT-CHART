@@ -1487,10 +1487,9 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
   const startTime = (document.getElementById('drugStartTime').value || '').trim();
   if (!startTime) return alert('Start Time ફરજિયાત છે.');
 
- const form = String(drug.form || '').trim();
+const form = String(drug.form || '').trim();
   const isPeriod = ['Inf', 'Neb'].includes(form) || drug.mode === 'period';
   const endTime = isPeriod ? (document.getElementById('drugEndTime').value || '').trim() : '';
-  if (isPeriod && !endTime) return alert(`${form} માટે Start Time અને End Time બંને ફરજિયાત છે.`);
   const dayInfo = computeServiceDay(drug.startDate || pt.serviceStartDate || todayIso, activeDate);
 
   rec.drugs.push({

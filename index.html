@@ -1321,6 +1321,8 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       repEvening.textContent = rec.notes?.evening || '—';
       repNight.textContent = rec.notes?.night || '—';
       repDoc.textContent = rec.notes?.doc || '—';
+      repPlanInv.textContent = rec.notes?.planInv || '-';
+              repNotesRemark.textContent = rec.notes?.remark || '-';
 
       repHandoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).length
         ? rec.handovers.map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('')
@@ -1411,8 +1413,9 @@ const drugSel = document.getElementById('drugName');
         if (prevVal && routes.some(r => r.code === prevVal)) routeSel.value = prevVal;
       }
       }
-      renderDrugsTable(rec);
-      viewMorning.textContent = rec.notes?.morning || '—'; viewEvening.textContent = rec.notes?.evening || '—';
+     viewMorning.textContent = rec.notes?.morning || '-'; viewEvening.textContent = rec.notes?.evening || '-';
+      viewNight.textContent = rec.notes?.night || '-'; viewDoc.textContent = rec.notes?.doc || '-';
+      viewPlanInv.textContent = rec.notes?.planInv || '-'; viewNotesRemark.textContent = rec.notes?.remark || '-';
       viewNight.textContent = rec.notes?.night || '—'; viewDoc.textContent = rec.notes?.doc || '—';
       handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
 
@@ -1645,12 +1648,21 @@ const endTime = isPeriod ? (document.getElementById('drugEndTime')?.value || '')
 
   return `${String(h12).padStart(2, '0')}:${min} ${ap} (${range})`;
 }
-    function saveNotesEntry() {
-      const st = getStore(); const pt = st.patients[st.activePatientId];
-      const rec = getDayRecord(pt, chartDate.value || todayIso, true);
-      rec.notes = { morning: nMorning.value.trim(), evening: nEvening.value.trim(), night: nNight.value.trim(), doc: docNote.value.trim() };
-      saveStore(st); syncUI();
-    }
+   function saveNotesEntry() {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const rec = getDayRecord(pt, chartDate.value || todayIso, true);
+  rec.notes = {
+    morning: nMorning.value.trim(),
+    evening: nEvening.value.trim(),
+    night: nNight.value.trim(),
+    doc: docNote.value.trim(),
+    planInv: planInv.value.trim(),
+    remark: notesRemark.value.trim()
+  };
+  saveStore(st);
+  syncUI();
+}
 
     function submitHandover() {
       const st = getStore(); const pt = st.patients[st.activePatientId];

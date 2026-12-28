@@ -1403,11 +1403,11 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
 const drugSel = document.getElementById('drugName');
       const drugList = pt.prescribedDrugs || [];
     if (drugSel) {
-    if (drugList.length) {
-      drugSel.innerHTML = drugList.map((d, i) => `<option value="${i}">${formatPrescribedDrug(d)}</option>`).join('');
-    } else {
-      drugSel.innerHTML = '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
-    }
+   if (drugList.length) {
+    drugSel.innerHTML = drugList.map((d, i) => '<option value="' + i + '">' + formatPrescribedDrug(d) + '</option>').join('');
+  } else {
+    drugSel.innerHTML = '<option value="">No drug prescribed</option>';
+  }
     syncDrugTimeInputs();
   }
       const routeSel = document.getElementById('drugRoute');

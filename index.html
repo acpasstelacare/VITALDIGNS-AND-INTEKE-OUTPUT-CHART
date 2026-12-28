@@ -370,7 +370,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     <section id="appCard" class="hidden">
       <div class="card">
         <div class="grid">
-          <div><label>Active Patient</label><select id="activePatientSelect" onchange="switchActivePatient(this.value)"></select></div>
+          <div><label>Create Patient</label><select id="activePatientSelect" onchange="switchActivePatient(this.value)"></select></div>
           <div><label>Patient Name</label><input id="patientName" readonly /></div>
           <div><label>Age / Sex</label><input id="patientAgeSex" readonly /></div>
           <div><label>Date</label><input id="chartDate" type="date" onchange="onChartDateChange(this.value)" /></div>
@@ -1392,7 +1392,7 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
         const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
         const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x=>x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x=>x.label).join(', ')}`;
         return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td>
-          <td><button class="mini-btn" onclick="openPatientChart('${p.id}')">Open</button></td></tr>`;
+         <td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td>
       }).join('');
 
       buildTransposedVitalsUI(pt, rec);
@@ -1483,7 +1483,8 @@ const drugSel = document.getElementById('drugName');
 function openPatientChart(ptId) {
   switchActivePatient(ptId);
   switchTab('patients', document.getElementById('tabBtn-patients'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const builderEl = document.getElementById('fieldCheckboxes')?.closest('.card, div') || document.getElementById('fieldCheckboxes');
+  if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function savePatientOnly() {

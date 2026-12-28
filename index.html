@@ -1357,79 +1357,87 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       switchTab('vitals', document.getElementById('tabBtn-vitals'));
     }
 
-    function syncUI() {
-      const st = getStore();
-      const pt = getActivePatient();
-      const activeDate = chartDate.value || todayIso;
-      if (!selectedReportDate) selectedReportDate = activeDate;
-      const rec = getDayRecord(pt, activeDate, false);
-      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+   function syncUI() {
+  const st = getStore();
+  const pt = getActivePatient();
+  const activeDate = chartDate.value || todayIso;
+  if (!selectedReportDate) selectedReportDate = activeDate;
+  const rec = getDayRecord(pt, activeDate, false);
+  const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
 
-      draftCustomVitals = [...(pt.customVitalFields || [])];
-      draftVitalOrder = getAllVitalFieldsForPatient(pt).map(f => f.key);
-      draftCheckedVitals = new Set(pt.fields || []);
-      draftIoIn = [...(pt.ioInFields || DEFAULT_IO_IN)];
-      draftIoOut = [...(pt.ioOutFields || DEFAULT_IO_OUT)];
-      renderFieldCheckboxes();
-      renderDraftIoChips();
-      draftPrescribedDrugs = [...(pt.prescribedDrugs || [])];
-      renderDraftDrugChips();
-      draftCustomRoutes = [...(pt.customRoutes || [])];
-      renderDraftRouteChips();
-      activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
-        `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
-      ).join('');
-      patientName.value = pt.name; patientAgeSex.value = pt.ageSex; diagnosis.value = pt.diag;
+  draftCustomVitals = [...(pt.customVitalFields || [])];
+  draftVitalOrder = getAllVitalFieldsForPatient(pt).map(f => f.key);
+  draftCheckedVitals = new Set(pt.fields || []);
+  draftIoIn = [...(pt.ioInFields || DEFAULT_IO_IN)];
+  draftIoOut = [...(pt.ioOutFields || DEFAULT_IO_OUT)];
+  renderFieldCheckboxes();
+  renderDraftIoChips();
+  draftPrescribedDrugs = [...(pt.prescribedDrugs || [])];
+  renderDraftDrugChips();
+  draftCustomRoutes = [...(pt.customRoutes || [])];
+  renderDraftRouteChips();
 
-      currentDayBadge.textContent = dayInfo.label;
-      vDayBadge.textContent = dayInfo.label;
-      ioDayBadge.textContent = dayInfo.label;
-      drugsDayBadge.textContent = dayInfo.label;
-      notesDayBadge.textContent = dayInfo.label;
+  activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
+    `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
+  ).join('');
+  patientName.value = pt.name;
+  patientAgeSex.value = pt.ageSex;
+  diagnosis.value = pt.diag;
 
-      document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.patients).map(p => {
-        const allF = getAllVitalFieldsForPatient(p);
-        const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
-        const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x=>x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x=>x.label).join(', ')}`;
-        return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td>
-         <td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td> </tr>
-      }).join('');
+  currentDayBadge.textContent = dayInfo.label;
+  vDayBadge.textContent = dayInfo.label;
+  ioDayBadge.textContent = dayInfo.label;
+  drugsDayBadge.textContent = dayInfo.label;
+  notesDayBadge.textContent = dayInfo.label;
 
-      buildTransposedVitalsUI(pt, rec);
-      const vOpen = populateSlotSelect('vSlot', rec.vLockedCount, 'vNextLabel', 'Vitals');
+  document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.patients).map(p => {
+    const allF = getAllVitalFieldsForPatient(p);
+    const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
+    const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x => x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x => x.label).join(', ')}`;
+    return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td><td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td></tr>`;
+  }).join('');
 
-      buildDynamicIOUI(pt, rec);
-      const ioOpen = populateSlotSelect('ioSlot', rec.ioLockedCount, 'ioNextLabel', 'I/O');
-const drugSel = document.getElementById('drugName');
-      const drugList = pt.prescribedDrugs || [];
-    if (drugSel) {
-   if (drugList.length) {
-    drugSel.innerHTML = drugList.map((d, i) => '<option value="' + i + '">' + formatPrescribedDrug(d) + '</option>').join('');
-  } else {
-    drugSel.innerHTML = '<option value="">No drug prescribed</option>';
-  }
+  buildTransposedVitalsUI(pt, rec);
+  const vOpen = populateSlotSelect('vSlot', rec.vLockedCount, 'vNextLabel', 'Vitals');
+
+  buildDynamicIOUI(pt, rec);
+  const ioOpen = populateSlotSelect('ioSlot', rec.ioLockedCount, 'ioNextLabel', 'I/O');
+
+  const drugSel = document.getElementById('drugName');
+  const drugList = pt.prescribedDrugs || [];
+  if (drugSel) {
+    if (drugList.length) {
+      drugSel.innerHTML = drugList.map((d, i) => '<option value="' + i + '">' + formatPrescribedDrug(d) + '</option>').join('');
+    } else {
+      drugSel.innerHTML = '<option value="">No drug prescribed</option>';
+    }
     syncDrugTimeInputs();
   }
-      const routeSel = document.getElementById('drugRoute');
-      if (routeSel) {
-        const prevVal = routeSel.value;
-        const routes = getAllDrugRoutes(pt);
-        routeSel.innerHTML = routes.map(r => `<option value="${r.code}">${r.label}</option>`).join('');
-        if (prevVal && routes.some(r => r.code === prevVal)) routeSel.value = prevVal;
-      }
-     viewMorning.textContent = rec.notes?.morning || '-'; viewEvening.textContent = rec.notes?.evening || '-';
-      viewNight.textContent = rec.notes?.night || '-'; viewDoc.textContent = rec.notes?.doc || '-';
-      viewPlanInv.textContent = rec.notes?.planInv || '-'; viewNotesRemark.textContent = rec.notes?.remark || '-';
-     
-      handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
 
-      renderMonthCalendar(pt);
+  const routeSel = document.getElementById('drugRoute');
+  if (routeSel) {
+    const prevVal = routeSel.value;
+    const routes = getAllDrugRoutes(pt);
+    routeSel.innerHTML = routes.map(r => '<option value="' + r.code + '">' + r.label + '</option>').join('');
+    if (prevVal && routes.some(r => r.code === prevVal)) routeSel.value = prevVal;
+  }
 
-      const isRel = session?.role === 'Relative';
-      document.querySelectorAll('.edit-btn').forEach(b => b.disabled = isRel);
-      if (!vOpen) vSubmitBtn.disabled = true;
-      if (!ioOpen) ioSubmitBtn.disabled = true;
-    }
+  viewMorning.textContent = rec.notes?.morning || '-';
+  viewEvening.textContent = rec.notes?.evening || '-';
+  viewNight.textContent = rec.notes?.night || '-';
+  viewDoc.textContent = rec.notes?.doc || '-';
+  viewPlanInv.textContent = rec.notes?.planInv || '-';
+  viewNotesRemark.textContent = rec.notes?.remark || '-';
+
+  handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r => `<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
+  renderDrugsTable(rec);
+  renderMonthCalendar(pt);
+
+  const isRel = session?.role === 'Relative';
+  document.querySelectorAll('.edit-btn').forEach(b => b.disabled = isRel);
+  if (!vOpen) vSubmitBtn.disabled = true;
+  if (!ioOpen) ioSubmitBtn.disabled = true;
+}
    function syncTimeHints() {
   const getRangeOnly = (val) => {
     const s = String(val || '').trim();

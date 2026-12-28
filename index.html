@@ -1581,25 +1581,30 @@ const endTime = isPeriod ? (document.getElementById('drugEndTime')?.value || '')
   syncUI();
   startDrugLockCycle(newIdx, true);
 }
-    function formatConfirmTimeAmPm(t) {
+ function formatConfirmTimeAmPm(t) {
   const s = String(t || '').trim();
   if (!s) return '—';
   const m24 = s.match(/^(\d{1,2}):(\d{2})$/);
-  let h = 0, min = '00', ap = 'AM';
+  let h = 0, min = '00', ap = 'AM', h12 = 12;
+
   if (m24) {
     h = parseInt(m24[1], 10);
     min = m24[2];
     ap = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 === 0 ? 12 : h % 12;
+    h12 = h % 12 === 0 ? 12 : h % 12;
   } else {
     const m12 = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
     if (!m12) return s;
-    h = parseInt(m12[1], 10);
+    h12 = parseInt(m12[1], 10);
     min = m12[2];
     ap = m12[3].toUpperCase();
   }
-  const range = ap === 'AM' ? 'MIDNIGHT TO AFTERNOON' : 'AFTERNOON TO MIDNIGHT';
-  return `${String(h).padStart(2, '0')}:${min} ${ap} (${range})`;
+
+  let range = ap === 'AM' ? 'MIDNIGHT TO AFTERNOON' : 'AFTERNOON TO MIDNIGHT';
+  if (h12 === 12 && ap === 'AM') range = 'MIDNIGHT';
+  if (h12 === 12 && ap === 'PM') range = 'AFTERNOON';
+
+  return `${String(h12).padStart(2, '0')}:${min} ${ap} (${range})`;
 }
     function saveNotesEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];

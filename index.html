@@ -1565,6 +1565,26 @@ const endTime = isPeriod ? (document.getElementById('drugEndTime')?.value || '')
   syncUI();
   startDrugLockCycle(newIdx, true);
 }
+    function formatConfirmTimeAmPm(t) {
+  const s = String(t || '').trim();
+  if (!s) return '—';
+  const m24 = s.match(/^(\d{1,2}):(\d{2})$/);
+  let h = 0, min = '00', ap = 'AM';
+  if (m24) {
+    h = parseInt(m24[1], 10);
+    min = m24[2];
+    ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 === 0 ? 12 : h % 12;
+  } else {
+    const m12 = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m12) return s;
+    h = parseInt(m12[1], 10);
+    min = m12[2];
+    ap = m12[3].toUpperCase();
+  }
+  const range = ap === 'AM' ? 'MIDNIGHT TO AFTERNOON' : 'AFTERNOON TO MIDNIGHT';
+  return `${String(h).padStart(2, '0')}:${min} ${ap} (${range})`;
+}
     function saveNotesEntry() {
       const st = getStore(); const pt = st.patients[st.activePatientId];
       const rec = getDayRecord(pt, chartDate.value || todayIso, true);
@@ -1853,8 +1873,9 @@ function startDrugLockCycle(rowIndex, isNewEntry = false) {
     row.endTime = val;
   }
 
- const ok = confirm(
-    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${formatTimeAmPm(row.startTime)}${row.endTime ? `\nEnd: ${formatTimeAmPm(row.endTime)}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).` );
+const ok = confirm(
+    `આ entry બરાબર છે?\nDrug: ${row.drug}\nRoute: ${row.route || '—'}\nStart: ${formatConfirmTimeAmPm(row.startTime)}${row.endTime ? `\nEnd: ${formatConfirmTimeAmPm(row.endTime)}` : ''}\n\n20 સેકન્ડ પછી Lock થઈ જશે (પછી change નહીં થાય).`
+  );
   if (!ok) {
     if (isNewEntry) { saveStore(st); syncUI(); }
     return;

@@ -405,7 +405,9 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
             <div><label>Consultant</label><input id="newPtDoc" placeholder="Dr. Shah" /></div>
             <div><label>Diagnosis</label><input id="newPtDiag" placeholder="COPD" /></div>
           </div>
-
+<div class="row-actions">
+            <button type="button" class="edit-btn" onclick="savePatientOnly()">Save Patient</button>
+          </div>
           <div style="margin-top:10px">
             <label style="font-size:13px;color:#0f4c81">1. Vitals &amp; Ventilator Chart માં કયા Fields રાખવા છે? (જે Tick કરો તે જ generate થશે, Untick નહીં થાય)</label>
             <div id="fieldCheckboxes" class="check-grid"></div>
@@ -485,12 +487,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
           <div class="row-actions">
   <button type="button" class="success edit-btn" onclick="saveFieldsForActivePatient()">Save Fields</button>
 </div>
-```[cite: 24]
 
-### 4. Lines 406–408 (Patient details box ની નીચે **Save Patient** બટન ઉમેરો)
-`</div>` (Diagnosis ના `grid` પૂરો થાય ત્યાં) પછી આ મૂકો[cite: 21]:
-
-```html
 <div class="row-actions">
   <button type="button" class="edit-btn" onclick="savePatientOnly()">Save Patient</button>
 </div>

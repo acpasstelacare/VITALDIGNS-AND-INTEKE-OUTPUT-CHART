@@ -1559,7 +1559,7 @@ const endTime = isPeriod ? (document.getElementById('drugEndTime')?.value || '')
   document.getElementById('drugEndTime').value = '';
   document.getElementById('drugRemark').value = '';
   const newIdx = rec.drugs.length - 1;
-  rowObj = rec.drugs[newIdx];
+  const rowObj = rec.drugs[newIdx];
   rowObj.locked = false;
   saveStore(st);
   syncUI();
@@ -1705,24 +1705,7 @@ function renderDraftRouteChips() {
     </span>
   `).join('');
 }
-function addDraftDrug() {
-  const form = document.getElementById('newDrugForm').value.trim();
-  const name = document.getElementById('newDrugName').value.trim().replace(/\s+/g, ' ').toUpperCase();
-  const dose = document.getElementById('newDrugDose').value.trim().replace(/\s+/g, ' ').toUpperCase();
-  const startDate = document.getElementById('newDrugStartDate').value || (document.getElementById('chartDate').value || todayIso);
-  const mode = document.getElementById('newDrugMode').value || 'single';
-  if (!name) return alert('દવાનું નામ લખો.');
 
-  const key = normalizeDrugKey(`${form}${name}${dose}`);
-  if (draftPrescribedDrugs.some(d => normalizeDrugKey(`${d.form}${d.name}${d.dose || ''}`) === key)) {
-    return alert('આ દવા પહેલાંથી ઉમેરાયેલી છે.');
-  }
-
-  draftPrescribedDrugs.push({ form, name, dose, startDate, mode });
-  document.getElementById('newDrugName').value = '';
-  document.getElementById('newDrugDose').value = '';
-  renderDraftDrugChips();
-}
 function syncDrugTimeInputs() {
   const pt = getActivePatient();
   const idx = Number(document.getElementById('drugName')?.value ?? -1);
@@ -1779,7 +1762,10 @@ function renderDrugsTable(rec) {
       const srNo = `${gIdx + 1}.${subIdx + 1}`;
       const startDisp = formatTimeAmPm(r.startTime);
       const isPendingLock = Boolean(r.pendingLockUntil) && !r.locked;
-      const isPeriodOpen = r.mode === 'period' && !r.locked && !isPendingLock;
+      const isPeriodOpen =
+        (r.mode === 'period' || /\bns\s*[-–]?\s*500\b/i.test(r.drug || '')) &&
+        !r.locked &&
+        !isPendingLock;
 
       const remarkCell = r.locked
         ? `<td>${r.remark || '—'}</td>`
@@ -1796,7 +1782,11 @@ function renderDrugsTable(rec) {
             <td>${r.drug}</td>
             <td>${r.route || '—'}</td>
             <td>${startDisp}</td>
-            <td>${formatTimeAmPm(r.endTime)}</td>
+            <td>
+  ${(r.mode === 'period' || /\bns\s*[-–]?\s*500\b/i.test(r.drug || ''))
+    ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
+    : formatTimeAmPm(r.endTime)}
+</td>
             ${remarkCell}
             <td>
               <div class="lock-bar-wrap">
@@ -1812,7 +1802,9 @@ function renderDrugsTable(rec) {
 
       const endCell = isPeriodOpen
         ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
-        : `<span>${formatTimeAmPm(r.endTime)}</span>`;
+       ${(r.mode === 'period' || /\bns\s*[-–]?\s*500\b/i.test(r.drug || ''))
+  ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
+  : formatTimeAmPm(r.endTime)}
 
       const actionCell = isPeriodOpen
         ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${origIdx})">Save End Time</button>`
@@ -1899,7 +1891,10 @@ function startDrugLockCycle(rowIndex, isNewEntry = false) {
       clearInterval(drugLockTimers[key]);
       delete drugLockTimers[key];
       delete curRow.pendingLockUntil;
-      curRow.locked = true;
+      const isPeriodRow = curRow.mode === 'period' || /\bns\s*[-–]?\s*500\b/i.test(curRow.drug || '');
+      if (!isPeriodRow || Boolean(curRow.endTime)) {
+        curRow.locked = true;
+      }
       saveStore(curSt);
       syncUI();
     }

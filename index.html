@@ -481,10 +481,19 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
         </div>
         <div id="draftRouteChips" class="chip-row"></div>
       </div>
+        
           <div class="row-actions">
-            <button class="success edit-btn" onclick="createOrUpdatePatient()">Save Patient &amp; Apply Fields</button>
-          </div>
-        </div>
+  <button type="button" class="success edit-btn" onclick="saveFieldsForActivePatient()">Save Fields</button>
+</div>
+```[cite: 24]
+
+### 4. Lines 406–408 (Patient details box ની નીચે **Save Patient** બટન ઉમેરો)
+`</div>` (Diagnosis ના `grid` પૂરો થાય ત્યાં) પછી આ મૂકો[cite: 21]:
+
+```html
+<div class="row-actions">
+  <button type="button" class="edit-btn" onclick="savePatientOnly()">Save Patient</button>
+</div>
 
         <div class="card chart-card">
           <h3><span>Registered Patients</span></h3>
@@ -1416,7 +1425,7 @@ const drugSel = document.getElementById('drugName');
      viewMorning.textContent = rec.notes?.morning || '-'; viewEvening.textContent = rec.notes?.evening || '-';
       viewNight.textContent = rec.notes?.night || '-'; viewDoc.textContent = rec.notes?.doc || '-';
       viewPlanInv.textContent = rec.notes?.planInv || '-'; viewNotesRemark.textContent = rec.notes?.remark || '-';
-      viewNight.textContent = rec.notes?.night || '—'; viewDoc.textContent = rec.notes?.doc || '—';
+     
       handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
 
       renderMonthCalendar(pt);
@@ -1478,30 +1487,73 @@ const drugSel = document.getElementById('drugName');
   }
   syncUI();
 }
-function openPatientChart(ptId) { switchActivePatient(ptId); switchTab('vitals', document.getElementById('tabBtn-vitals')); }
-    function createOrUpdatePatient() {
-      const id = newPtId.value.trim().toUpperCase();
-      const name = newPtName.value.trim();
-      const startDate = newPtStartDate.value || todayIso;
-      const orderedKeys = getDraftVitalList().map(f => f.key);
-      const fields = orderedKeys.filter(k => draftCheckedVitals.has(k));
-      if (!id || !name || !fields.length) return alert('ID, Name અને ઓછામાં ઓછું ૧ Checked Vitals Field ફરજિયાત છે.');
-      const st = getStore();
-      const ex = st.patients[id];
-      st.patients[id] = {
-        id, name, ageSex: newPtAgeSex.value.trim() || '—', serviceStartDate: startDate,
-        doc: newPtDoc.value.trim() || '—', diag: newPtDiag.value.trim() || '—',
-        fields,
-        vitalFieldOrder: [...orderedKeys],
-        customVitalFields: [...draftCustomVitals],
-        ioInFields: [...draftIoIn],
-        ioOutFields: [...draftIoOut],
-        prescribedDrugs: [...draftPrescribedDrugs],
-        recordsByDate: ex ? (ex.recordsByDate || {}) : {}
-      };
-      st.activePatientId = id; saveStore(st); syncUI(); switchTab('vitals', document.getElementById('tabBtn-vitals'));
-      appMsg.textContent = `${id} (Start: ${startDate}) ના tick કરેલા Vitals અને IN/OUT fields સેવ થયા.`;
-    }
+function openPatientChart(ptId) {
+  switchActivePatient(ptId);
+  switchTab('patients', document.getElementById('tabBtn-patients'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function savePatientOnly() {
+  const id = newPtId.value.trim().toUpperCase();
+  const name = newPtName.value.trim();
+  const startDate = newPtStartDate.value || todayIso;
+  if (!id || !name) return alert('Patient ID અને Patient Name ફરજિયાત છે.');
+
+  const st = getStore();
+  const ex = st.patients[id];
+  const isNew = !ex;
+
+  st.patients[id] = {
+    id,
+    name,
+    ageSex: newPtAgeSex.value.trim() || '—',
+    serviceStartDate: startDate,
+    doc: newPtDoc.value.trim() || '—',
+    diag: newPtDiag.value.trim() || '—',
+    fields: ex?.fields || BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key),
+    vitalFieldOrder: ex?.vitalFieldOrder || BASE_VITAL_FIELDS.map(f => f.key),
+    customVitalFields: ex?.customVitalFields || [],
+    ioInFields: ex?.ioInFields || [...DEFAULT_IO_IN],
+    ioOutFields: ex?.ioOutFields || [...DEFAULT_IO_OUT],
+    prescribedDrugs: ex?.prescribedDrugs || [],
+    customRoutes: ex?.customRoutes || [],
+    recordsByDate: ex?.recordsByDate || {}
+  };
+
+  st.activePatientId = id;
+  saveStore(st);
+  switchActivePatient(id);
+  appMsg.textContent = isNew
+    ? `${id} (${name}) Registered Patients માં ઉમેરાયો અને Current Patient બન્યો.`
+    : `${id} (${name}) ની Patient details અપડેટ થઈ.`;
+}
+
+function saveFieldsForActivePatient() {
+  const st = getStore();
+  const id = st.activePatientId;
+  const pt = st.patients?.[id];
+  if (!pt) return alert('પહેલાં Save Patient કરો અથવા Registered Patients માંથી Open કરો.');
+
+  const orderedKeys = getDraftVitalList().map(f => f.key);
+  const fields = orderedKeys.filter(k => draftCheckedVitals.has(k));
+  if (!fields.length) return alert('ઓછામાં ઓછું ૧ Checked Vitals Field ફરજિયાત છે.');
+
+  pt.fields = fields;
+  pt.vitalFieldOrder = [...orderedKeys];
+  pt.customVitalFields = [...draftCustomVitals];
+  pt.ioInFields = [...draftIoIn];
+  pt.ioOutFields = [...draftIoOut];
+  pt.prescribedDrugs = [...draftPrescribedDrugs];
+  pt.customRoutes = [...draftCustomRoutes];
+
+  saveStore(st);
+  syncUI();
+  appMsg.textContent = `${id} (${pt.name}) ના Fields / Drugs / Routes save થયા.`;
+}
+
+function createOrUpdatePatient() {
+  saveFieldsForActivePatient();
+}
 
     function switchTab(name, btn) {
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));

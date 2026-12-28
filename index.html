@@ -1385,9 +1385,42 @@ const drugSel = document.getElementById('drugName');
       if (!ioOpen) ioSubmitBtn.disabled = true;
     }
 
-    function switchActivePatient(ptId) { const st = getStore(); st.activePatientId = ptId; saveStore(st); syncUI(); }
-    function openPatientChart(ptId) { switchActivePatient(ptId); switchTab('vitals', document.getElementById('tabBtn-vitals')); }
+   function switchActivePatient(ptId) {
+  const st = getStore();
+  st.activePatientId = ptId;
+  saveStore(st);
+  const pt = st.patients?.[ptId];
+  if (pt) {
+    if (typeof newPtId !== 'undefined') newPtId.value = pt.id || '';
+    if (typeof newPtName !== 'undefined') newPtName.value = pt.name || '';
+    if (typeof newPtAgeSex !== 'undefined') newPtAgeSex.value = pt.ageSex && pt.ageSex !== '-' ? pt.ageSex : '';
+    if (typeof newPtStartDate !== 'undefined') newPtStartDate.value = pt.serviceStartDate || '';
+    if (typeof newPtDoc !== 'undefined') newPtDoc.value = pt.doc && pt.doc !== '-' ? pt.doc : '';
+    if (typeof newPtDiag !== 'undefined') newPtDiag.value = pt.diag && pt.diag !== '-' ? pt.diag : '';
 
+    if (Array.isArray(pt.fields) && typeof draftCheckedVitals !== 'undefined') {
+      draftCheckedVitals = new Set(pt.fields);
+    }
+    if (Array.isArray(pt.customVitalFields) && typeof draftCustomVitals !== 'undefined') {
+      draftCustomVitals = pt.customVitalFields.map(x => ({ ...x }));
+    }
+    if (Array.isArray(pt.ioInFields) && typeof draftIoIn !== 'undefined') {
+      draftIoIn = [...pt.ioInFields];
+    }
+    if (Array.isArray(pt.ioOutFields) && typeof draftIoOut !== 'undefined') {
+      draftIoOut = [...pt.ioOutFields];
+    }
+    if (Array.isArray(pt.prescribedDrugs) && typeof draftPrescribedDrugs !== 'undefined') {
+      draftPrescribedDrugs = pt.prescribedDrugs.map(d => ({ ...d }));
+    }
+    if (typeof renderDraftDrugs === 'function') renderDraftDrugs();
+    if (typeof renderInOutChips === 'function') renderInOutChips();
+    if (typeof renderCustomVitalChips === 'function') renderCustomVitalChips();
+    if (typeof syncNewDrugFormMode === 'function') syncNewDrugFormMode();
+  }
+  syncUI();
+}
+function openPatientChart(ptId) { switchActivePatient(ptId); switchTab('vitals', document.getElementById('tabBtn-vitals')); }
     function createOrUpdatePatient() {
       const id = newPtId.value.trim().toUpperCase();
       const name = newPtName.value.trim();

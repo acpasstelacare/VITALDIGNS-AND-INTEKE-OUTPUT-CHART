@@ -1800,11 +1800,9 @@ function renderDrugsTable(rec) {
         return;
       }
 
-      const endCell = isPeriodOpen
+     const endCell = isPeriodOpen
         ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
-       ${(r.mode === 'period' || /\bns\s*[-–]?\s*500\b/i.test(r.drug || ''))
-  ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
-  : formatTimeAmPm(r.endTime)}
+        : `<span>${formatTimeAmPm(r.endTime)}</span>`;
 
       const actionCell = isPeriodOpen
         ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${origIdx})">Save End Time</button>`

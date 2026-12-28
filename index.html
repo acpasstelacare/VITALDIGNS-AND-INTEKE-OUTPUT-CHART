@@ -256,6 +256,13 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
     table.data-table th { background: #e2e8f0; white-space: nowrap; }
+    #drugsTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #e2e8f0;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
 
     .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .box { border: 1px solid var(--border); padding: 8px; background: #f8fafc; border-radius: 8px; text-align: center; }
@@ -286,6 +293,8 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       table.chart-grid { width: 100%; font-size: 10px; }
       table.chart-grid th, table.chart-grid td { min-width: 0; padding: 3px; }
       table.chart-grid th.sticky-col, table.chart-grid td.param-col, table.chart-grid thead th { position: static; }
+      #drugsTable thead { display: table-header-group; }
+      #drugsTable thead th { position: static; background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     .staff-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; z-index: 9999; max-width: 92vw; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
   @media (max-width: 768px) {

@@ -1384,13 +1384,21 @@ const drugSel = document.getElementById('drugName');
       if (!vOpen) vSubmitBtn.disabled = true;
       if (!ioOpen) ioSubmitBtn.disabled = true;
     }
-    function syncTimeHints() {
+   function syncTimeHints() {
+  const getRangeOnly = (val) => {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    const full = formatConfirmTimeAmPm(s);
+    const m = full.match(/\(([^)]+)\)/);
+    return m ? `(${m[1]})` : '';
+  };
+
   const sVal = (document.getElementById('drugStartTime')?.value || '').trim();
   const eVal = (document.getElementById('drugEndTime')?.value || '').trim();
   const sHint = document.getElementById('drugStartHint');
   const eHint = document.getElementById('drugEndHint');
-  if (sHint) sHint.textContent = sVal ? formatConfirmTimeAmPm(sVal) : '';
-  if (eHint) eHint.textContent = eVal ? formatConfirmTimeAmPm(eVal) : '';
+  if (sHint) sHint.textContent = getRangeOnly(sVal);
+  if (eHint) eHint.textContent = getRangeOnly(eVal);
 }
 
    function switchActivePatient(ptId) {

@@ -1535,9 +1535,12 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
   const startTime = (document.getElementById('drugStartTime').value || '').trim();
   if (!startTime) return alert('Start Time ફરજિયાત છે.');
 
-const form = String(drug.form || '').trim();
-  const isPeriod = ['Inf', 'Neb'].includes(form) || drug.mode === 'period';
-  const endTime = isPeriod ? (document.getElementById('drugEndTime').value || '').trim() : '';
+const drugLabel = `${drug.form || ''} ${drug.name || ''}`;
+const isPeriod =
+  ['Inf', 'Neb'].includes(form) ||
+  drug.mode === 'period' ||
+  /\bns\s*[-–]?\s*500\b/i.test(drugLabel);
+const endTime = isPeriod ? (document.getElementById('drugEndTime').value || '').trim() : '';
   const dayInfo = computeServiceDay(drug.startDate || pt.serviceStartDate || todayIso, activeDate);
 
   rec.drugs.push({
@@ -1547,7 +1550,7 @@ const form = String(drug.form || '').trim();
     route: document.getElementById('drugRoute').value.trim(),
     startTime,
     endTime,
-    locked: !isPeriod || Boolean(endTime),
+    locked: false,
     remark: document.getElementById('drugRemark').value.trim()
   });
 

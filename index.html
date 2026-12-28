@@ -1402,12 +1402,19 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       const ioOpen = populateSlotSelect('ioSlot', rec.ioLockedCount, 'ioNextLabel', 'I/O');
 const drugSel = document.getElementById('drugName');
       const drugList = pt.prescribedDrugs || [];
-      if (drugSel) {
-        drugSel.innerHTML = drugList.length
-          ? drugList.map((d, i) => `<option value="${i}">${formatPrescribedDrug(d)}</option>`).join('')
-          : '<option value="">પહેલાં Patient Creation માં Drug બનાવો</option>';
-        syncDrugTimeInputs();
-      }
+     .lock-bar-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lock-progress { width: 90px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.lock-progress > i { display: block; height: 100%; width: 0%; background: #b45309; transition: width 0.25s linear; }
+.drug-sep-row td { padding: 3px 0 !important; background: #e2e8f0 !important; border: none !important; height: 6px; }
+.drug-grp-0 td { background: #f8fafc !important; }
+.drug-grp-1 td { background: #f0f9ff !important; }
+.drug-grp-2 td { background: #fefce8 !important; }
+.drug-grp-3 td { background: #f0fdf4 !important; }
+.drug-grp-4 td { background: #fdf2f8 !important; }
+@media print {
+  .drug-sep-row td { -webkit-print-color-adjust: exact; print-color-adjust: exact; height: 4px; }
+  .drug-grp-0 td, .drug-grp-1 td, .drug-grp-2 td, .drug-grp-3 td, .drug-grp-4 td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
       const routeSel = document.getElementById('drugRoute');
       if (routeSel) {
         const prevVal = routeSel.value;

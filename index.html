@@ -613,16 +613,24 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       <div id="tab-notes" class="tab-section hidden">
         <div class="card entry-card">
           <h3><span>Nursing Notes &amp; Handover</span><span id="notesDayBadge" class="day-badge">Day 1</span></h3>
-          <div class="grid-notes">
-            <div><label>Morning</label><textarea id="nMorning" rows="2"></textarea></div>
-            <div><label>Evening</label><textarea id="nEvening" rows="2"></textarea></div>
-            <div><label>Night</label><textarea id="nNight" rows="2"></textarea></div>
-          </div>
-          <div class="grid-notes" style="margin-top:8px">
-            <div><label>Doctor's Note</label><textarea id="docNote" rows="2"></textarea></div>
-            <div><label>To Nurse ID</label><input id="handoverTo" placeholder="NUR-102" /></div>
-            <div><label>Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
-          </div>
+          <div style="font-size:12.5px;font-weight:700;color:#0f4c81;margin-bottom:6px;">Nursing Notes</div>
+      <div class="grid-notes">
+        <div><label>Morning</label><textarea id="nMorning" rows="3"></textarea></div>
+        <div><label>Evening</label><textarea id="nEvening" rows="3"></textarea></div>
+        <div><label>Night</label><textarea id="nNight" rows="3"></textarea></div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:700;color:#0f4c81;margin:12px 0 6px;">Doctor's Review &amp; Plan</div>
+      <div class="grid-notes">
+        <div><label>Doctor's Note</label><textarea id="docNote" rows="3"></textarea></div>
+        <div><label>Plan &amp; Investigation</label><textarea id="planInv" rows="3"></textarea></div>
+        <div><label>Remarks</label><textarea id="notesRemark" rows="3"></textarea></div>
+      </div>
+
+      <div class="grid-notes" style="margin-top:10px">
+        <div><label>To Nurse ID</label><input id="handoverTo" placeholder="NUR-102" /></div>
+        <div><label>Handover Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
+      </div>
           <div class="row-actions">
             <button class="edit-btn" onclick="saveNotesEntry()">Save Notes</button>
             <button class="warn edit-btn" onclick="submitHandover()">Give Handover</button>
@@ -631,11 +639,16 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
         <div class="card chart-card">
           <h3><span>Notes &amp; Handover Chart</span><button class="secondary mini-btn" onclick="window.print()">Print</button></h3>
           <div class="notes-cards">
-            <div class="note-box"><h4>Morning</h4><p id="viewMorning"></p></div>
-            <div class="note-box"><h4>Evening</h4><p id="viewEvening"></p></div>
-            <div class="note-box"><h4>Night</h4><p id="viewNight"></p></div>
-            <div class="note-box"><h4>Doctor's Note</h4><p id="viewDoc"></p></div>
-          </div>
+            <div class="notes-cards">
+        <div class="note-box"><h4>Morning</h4><p id="viewMorning"></p></div>
+        <div class="note-box"><h4>Evening</h4><p id="viewEvening"></p></div>
+        <div class="note-box"><h4>Night</h4><p id="viewNight"></p></div>
+      </div>
+      <div class="notes-cards">
+        <div class="note-box"><h4>Doctor's Note</h4><p id="viewDoc"></p></div>
+        <div class="note-box"><h4>Plan &amp; Investigation</h4><p id="viewPlanInv"></p></div>
+        <div class="note-box"><h4>Remarks</h4><p id="viewNotesRemark"></p></div>
+      </div>
           <div class="table-wrap" style="max-height:260px">
             <table class="data-table" id="handoverTable">
               <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>

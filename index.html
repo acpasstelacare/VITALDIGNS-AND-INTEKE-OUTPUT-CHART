@@ -708,12 +708,29 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
           </div>
 
           <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Notes &amp; Handover</h4>
-          <div class="notes-cards">
-            <div class="note-box"><h4>Morning</h4><p id="repMorning"></p></div>
-            <div class="note-box"><h4>Evening</h4><p id="repEvening"></p></div>
-            <div class="note-box"><h4>Night</h4><p id="repNight"></p></div>
-            <div class="note-box"><h4>Doctor's Note</h4><p id="repDoc"></p></div>
-          </div>
+         <div class="notes-cards">
+                <div class="note-box"><h4>Morning</h4><p id="repMorning"></p></div>
+                <div class="note-box"><h4>Evening</h4><p id="repEvening"></p></div>
+                <div class="note-box"><h4>Night</h4><p id="repNight"></p></div>
+              </div>
+              <div class="notes-cards">
+                <div class="note-box"><h4>Doctor's Note</h4><p id="repDoc"></p></div>
+                <div class="note-box"><h4>Plan &amp; Investigation</h4><p id="repPlanInv"></p></div>
+                <div class="note-box"><h4>Remarks</h4><p id="repNotesRemark"></p></div>
+              </div>
+```[cite: 18]
+
+### 2. JavaScript (`renderSelectedDayReport`) — Line 1306
+**Line 1306** (`repDoc.textContent = ...`) ની તરત નીચે આ 2 lines ઉમેરો:
+
+```javascript
+              repPlanInv.textContent = rec.notes?.planInv || '-';
+              repNotesRemark.textContent = rec.notes?.remark || '-';
+```[cite: 19]
+
+### Verification
+* Pencil (Edit) icon દબાવીને આ બંને ફેરફાર કરો અને **Commit changes...** દબાવો[cite: 18, 19].
+* Chart page પર **Ctrl + Shift + R** કરી **5. Report Calendar** માં કોઈ તારીખ પસંદ કરો — `Plan & Investigation` અને `Remarks` ના cards માં saved text (અથવા `-`) દેખાવવું જોઈએ[cite: 18, 19].
           <div class="table-wrap" style="max-height:180px">
             <table class="data-table" id="repHandoverTable">
               <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>

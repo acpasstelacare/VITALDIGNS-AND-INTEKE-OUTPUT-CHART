@@ -1392,7 +1392,7 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
         const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
         const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x=>x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x=>x.label).join(', ')}`;
         return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td>
-         <td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td>
+         <td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td> </tr>
       }).join('');
 
       buildTransposedVitalsUI(pt, rec);

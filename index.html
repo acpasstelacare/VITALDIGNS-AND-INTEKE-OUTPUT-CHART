@@ -1414,7 +1414,6 @@ const drugSel = document.getElementById('drugName');
         routeSel.innerHTML = routes.map(r => `<option value="${r.code}">${r.label}</option>`).join('');
         if (prevVal && routes.some(r => r.code === prevVal)) routeSel.value = prevVal;
       }
-      }
      viewMorning.textContent = rec.notes?.morning || '-'; viewEvening.textContent = rec.notes?.evening || '-';
       viewNight.textContent = rec.notes?.night || '-'; viewDoc.textContent = rec.notes?.doc || '-';
       viewPlanInv.textContent = rec.notes?.planInv || '-'; viewNotesRemark.textContent = rec.notes?.remark || '-';

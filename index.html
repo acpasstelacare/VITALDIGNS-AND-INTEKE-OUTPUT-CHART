@@ -1553,8 +1553,24 @@ function createOrUpdatePatient() {
   if (target) target.classList.remove('hidden');
 
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      printTabDebug(name);
   const activeBtn = btn || document.getElementById('tabBtn-' + name);
   if (activeBtn) activeBtn.classList.add('active');
+function printTabDebug(tag) {
+      const info = [...document.querySelectorAll('.tab-section')].map(el => ({
+        id: el.id,
+        hidden: el.classList.contains('hidden'),
+        display: getComputedStyle(el).display
+      }));
+      console.log('[TAB-STATE]', tag, info);
+    }
+    window.addEventListener('error', e => {
+      console.error('[ERR]', e.message, 'line:', e.lineno, 'col:', e.colno);
+    });
+    window.addEventListener('unhandledrejection', e => {
+      console.error('[PROMISE-ERR]', e.reason);
+    });
+      
 }
 
     function login() {
@@ -1563,6 +1579,7 @@ function createOrUpdatePatient() {
 session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, role: demoRole.value, shift: shiftType.value };
       loginCard.classList.add('hidden'); appCard.classList.remove('hidden'); sessionBar.classList.remove('hidden');
       userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
+      printTabDebug('login');
       syncUI();
       if (session.role !== 'Admin') switchTab('vitals', document.getElementById('tabBtn-vitals'));
     }
@@ -2055,20 +2072,7 @@ function cancelDrugLock(rowIndex) {
   saveStore(st);
   syncUI();
 }
-function printTabDebug(tag) {
-  const info = [...document.querySelectorAll('.tab-section')].map(el => ({
-    id: el.id,
-    hidden: el.classList.contains('hidden'),
-    display: getComputedStyle(el).display
-  }));
-  console.log('[TAB-STATE]', tag, info);
-}
-window.addEventListener('error', e => {
-  console.error('[ERR]', e.message, 'line:', e.lineno, 'col:', e.colno);
-});
-window.addEventListener('unhandledrejection', e => {
-  console.error('[PROMISE-ERR]', e.reason);
-});
+
     
   </script>
 </body>

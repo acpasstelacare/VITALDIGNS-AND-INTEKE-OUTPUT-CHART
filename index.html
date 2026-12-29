@@ -1500,6 +1500,7 @@ function renderSelectedDayReport(pt) {
   const vBody = document.getElementById('repVitalsBody');
   const activeFields = getAllVitalFieldsForPatient(pt).filter(f => (pt.fields || []).includes(f.key));
 
+  let stackHost = null;
   if (vHead && vBody) {
     const bar = document.getElementById('repVitalsBlockTabs');
     if (bar) bar.remove();
@@ -1518,6 +1519,7 @@ function renderSelectedDayReport(pt) {
         stack.style.marginBottom = '12px';
         tableWrap.insertAdjacentElement('afterend', stack);
       }
+      stackHost = stack;
 
       const blockLabels = [
         '08:00 AM – 01:00 PM',
@@ -1563,6 +1565,59 @@ function renderSelectedDayReport(pt) {
         `;
       }).join('');
     }
+  }
+
+  // Intake / Output Report right below Vitals blocks stack
+  const inFields = pt.ioInFields || DEFAULT_IO_IN;
+  const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+  const drugsHeading = [...document.querySelectorAll('#tab-reports h4')].find(h => /drugs/i.test(h.textContent));
+  let ioSection = document.getElementById('repIoSection');
+  if (!ioSection) {
+    ioSection = document.createElement('div');
+    ioSection.id = 'repIoSection';
+    ioSection.style.marginBottom = '12px';
+    ioSection.innerHTML = `
+      <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Intake / Output Chart</h4>
+      <div class="table-wrap" style="max-height:280px">
+        <table class="chart-grid" id="repIoTable">
+          <thead id="repIoHead"></thead>
+          <tbody id="repIoBody"></tbody>
+        </table>
+      </div>
+    `;
+    if (stackHost) stackHost.insertAdjacentElement('afterend', ioSection);
+    else if (drugsHeading) drugsHeading.insertAdjacentElement('beforebegin', ioSection);
+  }
+
+  const ioHead = document.getElementById('repIoHead');
+  const ioBody = document.getElementById('repIoBody');
+  if (ioHead && ioBody) {
+    ioHead.innerHTML = `<tr>
+      <th rowspan="2" class="sticky-col">TIME</th>
+      <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
+      <th colspan="${outFields.length + 1}" class="th-out">OUTPUT (ml)</th>
+      <th rowspan="2">BALANCE</th>
+    </tr><tr>
+      ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOTAL IN</th>
+      ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOTAL OUT</th>
+    </tr>`;
+
+    ioBody.innerHTML = SLOTS.map((slot, i) => {
+      const d = (rec.io && rec.io[slot]) || {};
+      const inVals = d.inVals || {};
+      const outVals = d.outVals || {};
+      const rIn = inFields.reduce((s, f) => s + (parseFloat(inVals[f.key]) || 0), 0);
+      const rOut = outFields.reduce((s, f) => s + (parseFloat(outVals[f.key]) || 0), 0);
+      const lockIcon = i < (rec.ioLockedCount || 0) ? ' 🔒' : '';
+      return `<tr class="${i < (rec.ioLockedCount || 0) ? 'locked-row' : ''}">
+        <td class="param-col">${formatSlotAmPm(slot)}${lockIcon}</td>
+        ${inFields.map(f => `<td>${inVals[f.key] ?? '—'}</td>`).join('')}
+        <td class="locked-cell">${rIn}</td>
+        ${outFields.map(f => `<td>${outVals[f.key] ?? '—'}</td>`).join('')}
+        <td class="locked-cell">${rOut}</td>
+        <td class="locked-cell">${rIn - rOut}</td>
+      </tr>`;
+    }).join('');
   }
 
   const dBody = document.querySelector('#repDrugsTable tbody');

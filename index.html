@@ -1785,7 +1785,9 @@ function createOrUpdatePatient() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
   const activeBtn = btn || document.getElementById('tabBtn-' + name);
   if (activeBtn) activeBtn.classList.add('active');
-
+const appCardEl = document.getElementById('appCard');
+const repEl = document.getElementById('tab-reports');
+if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChild(repEl);
   if (name === 'reports') {
     try {
       renderMonthCalendar(getActivePatient());

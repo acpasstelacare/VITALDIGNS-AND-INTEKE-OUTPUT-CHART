@@ -1158,11 +1158,13 @@ function syncNewDrugFormMode() {
           </div>`;
         }
         if (cfg && cfg.type === 'checkbox') {
-          return `<label class="check-pill" style="margin-top:18px">
-            <input id="vField_${f.key}" type="checkbox" />
-            <span>${f.label} (${cfg.doneText})</span>
-          </label>`;
-        }
+        return `<div class="check-pill" style="margin-top:18px;gap:8px">
+          <input id="vField_${f.key}" type="checkbox" onchange="if(this.checked)document.getElementById('vDash_${f.key}').value=''" />
+          <span>${f.label}</span>
+          <input id="vDash_${f.key}" type="hidden" value="" />
+          <button type="button" id="vDashBtn_${f.key}" class="mini-btn secondary" onclick="const h=document.getElementById('vDash_${f.key}');const cb=document.getElementById('vField_${f.key}');const next=h.value==='-'?'':'-';h.value=next;if(next==='-')cb.checked=false;this.classList.toggle('warn',next==='-');">—</button>
+        </div>`;
+      }
         const suffix = cfg && cfg.unit ? ` (${cfg.unit})` : '';
         return `<div><label>${f.label}${suffix}</label><input id="vField_${f.key}" placeholder="${f.placeholder}" /></div>`;
       }).join('');
@@ -1571,62 +1573,169 @@ session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, rol
 
     function logout() { session = null; appCard.classList.add('hidden'); sessionBar.classList.add('hidden'); loginCard.classList.remove('hidden'); }
 
-    function applyQuickVitals() {
-      const st = getStore(); const pt = st.patients[st.activePatientId];
-      const activeDate = chartDate.value || todayIso;
-      const rec = getDayRecord(pt, activeDate, true);
-      const idx = rec.vLockedCount; if (idx >= SLOTS.length) return;
-      const slot = SLOTS[idx];
-      const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
-      const blanks = [], rowObj = { staff: formatStaffLabel(session.userId, session.userName) };
-      activeFields.forEach(f => {
-  const cfg = VITAL_UNIT_CONFIG[f.key];
-  let formatted = '';
+const vitalsBreakTimers = {};
+const ioBreakTimers = {};
 
-  if (cfg && cfg.type === 'bp_pair') {
-    const sys = document.getElementById(`vField_${f.key}_sys`).value.trim();
-    const dia = document.getElementById(`vField_${f.key}_dia`).value.trim();
-    if (!sys || !dia) blanks.push(`${f.label} (MAX/MIN)`);
-    formatted = (sys || dia) ? `${sys || '—'}/${dia || '—'}` : '';
-  } else if (cfg && cfg.type === 'checkbox') {
-    const checked = document.getElementById(`vField_${f.key}`).checked;
-    if (!checked) blanks.push(f.label);
-    formatted = checked ? cfg.doneText : '';
-  } else {
-    const v = document.getElementById(`vField_${f.key}`).value.trim();
-    if (!v) blanks.push(f.label);
-    formatted = formatVitalValue(f.key, v);
+function clearAllFieldHighlights(ids) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.borderColor = ''; el.style.background = ''; }
+  });
+}
+
+function markFieldError(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.borderColor = '#dc2626'; el.style.background = '#fef2f2'; }
+}
+
+function applyQuickVitals() {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const activeDate = chartDate.value || todayIso;
+  const rec = getDayRecord(pt, activeDate, true);
+  const idx = rec.vLockedCount;
+  if (idx >= SLOTS.length) return;
+
+  const slot = SLOTS[idx];
+  const key = `${pt.id}_${activeDate}_v_${idx}`;
+  if (vitalsBreakTimers[key]) return;
+
+  const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
+  const missingIds = [];
+  const missingLabels = [];
+  const rowObj = { staff: formatStaffLabel(session?.userId, session?.userName) };
+
+  activeFields.forEach(f => {
+    const cfg = VITAL_UNIT_CONFIG[f.key];
+    if (cfg && cfg.type === 'bp_pair') {
+      const sysEl = document.getElementById(`vField_${f.key}_sys`);
+      const diaEl = document.getElementById(`vField_${f.key}_dia`);
+      const sys = (sysEl?.value || '').trim();
+      const dia = (diaEl?.value || '').trim();
+      if (!sys) { missingIds.push(`vField_${f.key}_sys`); missingLabels.push(`${f.label} (MAX)`); }
+      if (!dia) { missingIds.push(`vField_${f.key}_dia`); missingLabels.push(`${f.label} (MIN)`); }
+      rowObj[f.key] = (sys && dia) ? `${sys}/${dia}` : '';
+    } else if (cfg && cfg.type === 'checkbox') {
+      const cb = document.getElementById(`vField_${f.key}`);
+      if (!cb?.checked) { missingIds.push(`vField_${f.key}`); missingLabels.push(f.label); }
+      rowObj[f.key] = cb?.checked ? cfg.doneText : '';
+    } else {
+      const inp = document.getElementById(`vField_${f.key}`);
+      const v = (inp?.value || '').trim();
+      if (!v) { missingIds.push(`vField_${f.key}`); missingLabels.push(f.label); }
+      rowObj[f.key] = v === '-' ? '—' : formatVitalValue(f.key, v);
+    }
+  });
+
+  clearAllFieldHighlights(activeFields.flatMap(f => [`vField_${f.key}`, `vField_${f.key}_sys`, `vField_${f.key}_dia`]));
+  if (missingLabels.length) {
+    missingIds.forEach(markFieldError);
+    alert('બધા ખાના ભરવા ફરજિયાત છે (value ન હોય તો - અથવા 0 લખો). Lock નહીં થાય:\n• ' + missingLabels.join('\n• '));
+    return;
   }
 
-  rowObj[f.key] = formatted;
-});
-     
-      if (!confirmBlankFields(blanks)) return;
-      rec.vitals[slot] = rowObj; rec.vLockedCount = idx + 1;
+  const btn = document.getElementById('vSubmitBtn');
+  let sec = 20;
+  if (btn) { btn.disabled = true; btn.textContent = `Submitting... Lock in ${sec}s`; }
+  showStaffInfo(`${formatSlotAmPm(slot)} Vitals — 20s submit break શરૂ. ખાલી ખાના નથી, 20s પછી lock થશે.`);
+
+  vitalsBreakTimers[key] = setInterval(() => {
+    sec -= 1;
+    if (btn && sec > 0) btn.textContent = `Submitting... Lock in ${sec}s`;
+    if (sec <= 0) {
+      clearInterval(vitalsBreakTimers[key]);
+      delete vitalsBreakTimers[key];
+
+      const curSt = getStore();
+      const curPt = curSt.patients[curSt.activePatientId];
+      const curRec = getDayRecord(curPt, activeDate, true);
+      if (curRec.vLockedCount !== idx) { syncUI(); return; }
+
+      curRec.vitals[slot] = rowObj;
+      curRec.vLockedCount = idx + 1;
       activeVitalsBlock = Math.min(3, Math.floor(idx / 6));
-      document.querySelectorAll('#vitalsBlockTabs button').forEach((btn, i) => btn.classList.toggle('active', i === activeVitalsBlock));
-      saveStore(st); syncUI();
-      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+      document.querySelectorAll('#vitalsBlockTabs button').forEach((b, i) => b.classList.toggle('active', i === activeVitalsBlock));
+      saveStore(curSt);
+      syncUI();
+      if (btn) btn.textContent = 'Submit Vitals (Lock Hour)';
+      const dayInfo = computeServiceDay(curPt.serviceStartDate || todayIso, activeDate);
       appMsg.textContent = `${dayInfo.label} (${activeDate}) · ${formatSlotAmPm(slot)} Vitals Locked.`;
     }
+  }, 1000);
+}
 
-    function applyQuickIO() {
-      const st = getStore(); const pt = st.patients[st.activePatientId];
-      const activeDate = chartDate.value || todayIso;
-      const rec = getDayRecord(pt, activeDate, true);
-      const idx = rec.ioLockedCount; if (idx >= SLOTS.length) return;
-      const slot = SLOTS[idx];
-      const inFields = pt.ioInFields || DEFAULT_IO_IN;
-      const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
-      const inVals = {}, outVals = {}, blanks = [];
-      inFields.forEach(f => { const v = document.getElementById(`ioIn_${f.key}`).value; if (v === '') blanks.push(`IN: ${f.label}`); inVals[f.key] = v; });
-      outFields.forEach(f => { const v = document.getElementById(`ioOut_${f.key}`).value; if (v === '') blanks.push(`OUT: ${f.label}`); outVals[f.key] = v; });
-      if (!confirmBlankFields(blanks)) return;
-      rec.io[slot] = { inVals, outVals }; rec.ioLockedCount = idx + 1;
-      saveStore(st); syncUI();
-      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, activeDate);
+function applyQuickIO() {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const activeDate = chartDate.value || todayIso;
+  const rec = getDayRecord(pt, activeDate, true);
+  const idx = rec.ioLockedCount;
+  if (idx >= SLOTS.length) return;
+
+  const slot = SLOTS[idx];
+  const key = `${pt.id}_${activeDate}_io_${idx}`;
+  if (ioBreakTimers[key]) return;
+
+  const inFields = pt.ioInFields || DEFAULT_IO_IN;
+  const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+  const inVals = {}, outVals = {};
+  const missingIds = [], missingLabels = [];
+
+  inFields.forEach(f => {
+    const el = document.getElementById(`ioIn_${f.key}`);
+    const v = String(el?.value ?? '').trim();
+    if (v === '') { missingIds.push(`ioIn_${f.key}`); missingLabels.push(`IN: ${f.label}`); }
+    inVals[f.key] = v === '-' ? '0' : v;
+  });
+  outFields.forEach(f => {
+    const el = document.getElementById(`ioOut_${f.key}`);
+    const v = String(el?.value ?? '').trim();
+    if (v === '') { missingIds.push(`ioOut_${f.key}`); missingLabels.push(`OUT: ${f.label}`); }
+    outVals[f.key] = v === '-' ? '0' : v;
+  });
+
+  clearAllFieldHighlights([...inFields.map(f => `ioIn_${f.key}`), ...outFields.map(f => `ioOut_${f.key}`)]);
+  if (missingLabels.length) {
+    missingIds.forEach(markFieldError);
+    alert('બધા IN/OUT ખાના ભરવા ફરજિયાત છે (value ન હોય તો 0 અથવા - લખો). Lock નહીં થાય:\n• ' + missingLabels.join('\n• '));
+    return;
+  }
+
+  const btn = document.getElementById('ioSubmitBtn');
+  let sec = 20;
+  if (btn) { btn.disabled = true; btn.textContent = `Submitting... Lock in ${sec}s`; }
+  showStaffInfo(`${formatSlotAmPm(slot)} I/O — 20s submit break શરૂ. 20s પછી lock થશે.`);
+
+  ioBreakTimers[key] = setInterval(() => {
+    sec -= 1;
+    if (btn && sec > 0) btn.textContent = `Submitting... Lock in ${sec}s`;
+    if (sec <= 0) {
+      clearInterval(ioBreakTimers[key]);
+      delete ioBreakTimers[key];
+
+      const curSt = getStore();
+      const curPt = curSt.patients[curSt.activePatientId];
+      const curRec = getDayRecord(curPt, activeDate, true);
+      if (curRec.ioLockedCount !== idx) { syncUI(); return; }
+
+      curRec.io[slot] = { inVals, outVals };
+      curRec.ioLockedCount = idx + 1;
+      saveStore(curSt);
+      syncUI();
+      if (btn) btn.textContent = 'Submit I/O (Lock Hour)';
+      const dayInfo = computeServiceDay(curPt.serviceStartDate || todayIso, activeDate);
       appMsg.textContent = `${dayInfo.label} (${activeDate}) · ${formatSlotAmPm(slot)} I/O Locked.`;
     }
+  }, 1000);
+}
+```[cite: 9, 13]
+
+### Step 3: Deploy & Verify
+1. **Commit changes...** → **Actions** ✓ → **Ctrl + Shift + R**.
+2. 10:00 AM slot માં એક field ખાલી રાખીને **Submit Vitals** દબાવો: alert આવશે, border લાલ થશે, અને slot `10:00 AM` પર જ રહેશે[cite: 13].
+3. બાકીના ખાનામાં `-` અથવા `0` લખીને **Submit Vitals** દબાવો: `Lock in 20s` દેખાશે, 20s પછી `10:00 AM` lock થઈને `11:00 AM` પર જશે[cite: 13].
+
+શું તમારે **I/O** ના `type="number"` inputs ને `type="text"` કરવા છે જેથી યુઝર સીધું `-` પણ ટાઈપ કરી શકે (અત્યારે number box માં `-` typing browser-dependent હોય છે)?[cite: 9]
 
   function saveDrugEntry() {
   const st = getStore();

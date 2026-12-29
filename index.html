@@ -1548,11 +1548,14 @@ function createOrUpdatePatient() {
 }
 
     function switchTab(name, btn) {
-      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
+  document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.remove('hidden');
+
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  const activeBtn = btn || document.getElementById('tabBtn-' + name);
+  if (activeBtn) activeBtn.classList.add('active');
+}
 
     function login() {
       if (!demoMode.checked && !apiUrl.value.trim()) { loginMsg.classList.remove('hidden'); loginMsg.textContent = 'URL નાખો.'; return; }

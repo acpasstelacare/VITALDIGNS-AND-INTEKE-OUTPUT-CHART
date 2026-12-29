@@ -1690,11 +1690,49 @@ function renderSelectedDayReport(pt) {
   const dBody = document.querySelector('#repDrugsTable tbody');
   if (dBody) {
     const drugs = rec.drugs || [];
-    dBody.innerHTML = drugs.length
-      ? drugs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.day || 'Day 1'}</td><td>${r.drug || '—'}</td><td>${r.route || '—'}</td><td>${r.startTime || '—'}</td><td>${r.endTime || '—'}</td><td>${r.remark || '—'}</td><td>${r.locked ? '🔒 Locked' : 'Pending'}</td></tr>`).join('')
-      : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
-  }
+    if (!drugs.length) {
+      dBody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+    } else {
+      const groupsMap = new Map();
+      drugs.forEach((r, origIdx) => {
+        const key = String(r.drug || '').trim() || 'UNSPECIFIED';
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
+        groupsMap.get(key).push({ r, origIdx });
+      });
 
+      const groups = [...groupsMap.values()].map(items =>
+        items.sort((a, b) => timeToMinutes(a.r.startTime) - timeToMinutes(b.r.startTime))
+      );
+
+      const htmlParts = [];
+      groups.forEach((items, gIdx) => {
+        const grpClass = `drug-grp-${gIdx % 5}`;
+        items.forEach(({ r }, subIdx) => {
+          const srNo = `${gIdx + 1}.${subIdx + 1}`;
+          const startDisp = formatTimeAmPm(r.startTime);
+          const endDisp = formatTimeAmPm(r.endTime);
+          const statusDisp = r.locked ? '🔒 Locked' : 'Pending';
+          htmlParts.push(`
+            <tr class="${grpClass}">
+              <td>${srNo}</td>
+              <td>${r.day || 'Day 1'}</td>
+              <td>${r.drug || '—'}</td>
+              <td>${r.route || '—'}</td>
+              <td>${startDisp}</td>
+              <td>${endDisp}</td>
+              <td>${r.remark || '—'}</td>
+              <td>${statusDisp}</td>
+            </tr>
+          `);
+        });
+        if (gIdx < groups.length - 1) {
+          htmlParts.push(`<tr class="drug-sep-row"><td colspan="8"></td></tr>`);
+        }
+      });
+
+      dBody.innerHTML = htmlParts.join('');
+    }
+  }
   setText('repMorning', rec.notes?.morning || '—');
   setText('repEvening', rec.notes?.evening || '—');
   setText('repNight', rec.notes?.night || '—');

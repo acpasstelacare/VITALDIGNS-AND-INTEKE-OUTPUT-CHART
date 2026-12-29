@@ -292,6 +292,16 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
   overflow-x: auto;
   overflow-y: visible !important;
 }
+    #tab-reports .table-wrap {
+  max-height: none !important;
+  overflow-x: auto;
+  overflow-y: visible !important;
+}
+#repVitalsHead th,
+#repVitalsBody td {
+  white-space: nowrap;
+  padding: 5px 6px;
+}
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
     table.data-table th { background: #e2e8f0; white-space: nowrap; }
@@ -1545,71 +1555,126 @@ function renderSelectedDayReport(pt) {
 
   let stackHost = null;
   if (vHead && vBody) {
-    const bar = document.getElementById('repVitalsBlockTabs');
-    if (bar) bar.remove();
+    const oldBar = document.getElementById('repVitalsBlockTabs');
+    if (oldBar) oldBar.remove();
+    const oldStack = document.getElementById('repVitalsBlocksStack');
+    if (oldStack) oldStack.remove();
 
     const tableWrap = vHead.closest('.table-wrap');
     const host = tableWrap?.parentNode;
     if (tableWrap && host) {
-      tableWrap.classList.add('hidden');
-      let stack = document.getElementById('repVitalsBlocksStack');
-      if (!stack) {
-        stack = document.createElement('div');
-        stack.id = 'repVitalsBlocksStack';
-        stack.style.display = 'flex';
-        stack.style.flexDirection = 'column';
-        stack.style.gap = '12px';
-        stack.style.marginBottom = '12px';
-        tableWrap.insertAdjacentElement('afterend', stack);
+      tableWrap.classList.remove('hidden');
+      tableWrap.style.maxHeight = 'none';
+      tableWrap.style.overflowX = 'auto';
+      tableWrap.style.overflowY = 'visible';
+      stackHost = tableWrap;
+
+      const vTable = tableWrap.querySelector('table');
+      if (vTable) {
+        vTable.style.width = '100%';
+        vTable.style.minWidth = `${Math.max(820, (activeFields.length + 2) * 96)}px`;
+        vTable.style.tableLayout = 'auto';
       }
-      stackHost = stack;
 
-      const blockLabels = [
-        '08:00 AM – 01:00 PM',
-        '02:00 PM – 07:00 PM',
-        '08:00 PM – 01:00 AM',
-        '02:00 AM – 07:00 AM'
-      ];
-      const blocks = [
-        SLOTS.slice(0, 6),
-        SLOTS.slice(6, 12),
-        SLOTS.slice(12, 18),
-        SLOTS.slice(18, 24)
-      ];
+      vHead.innerHTML = `<tr>
+        <th class="sticky-col">TIME</th>
+        <th class="sticky-col">STAFF</th>
+        ${activeFields.map(f => `<th>${f.label}</th>`).join('')}
+      </tr>`;
 
-      stack.innerHTML = blocks.map((blockSlots, bIdx) => {
-        const staffRow = `<tr><th class="sticky-col">STAFF ID / NAME</th>${blockSlots.map(s => {
-          const raw = String(rec.vitals?.[s]?.staff || '—').trim();
-          return `<th>${raw || '—'}</th>`;
-        }).join('')}</tr>`;
-
-        const slotRow = `<tr><th class="sticky-col">PARAMETER</th>${blockSlots.map(s => {
-          const idx = SLOTS.indexOf(s);
-          return `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(idx, rec.vLockedCount || 0)}</th>`;
-        }).join('')}</tr>`;
-
-        const bodyRows = activeFields.map(f =>
-          `<tr><td class="param-col">${f.label}</td>${blockSlots.map(slot => {
-            const val = formatVitalValue(f.key, rec.vitals?.[slot]?.[f.key]);
+      vBody.innerHTML = SLOTS.map((slot, i) => {
+        const row = rec.vitals?.[slot] || {};
+        const staffRaw = String(row.staff || '—').trim();
+        const staffShort = staffRaw.split('|')[0].trim() || '—';
+        const lockIcon = i < (rec.vLockedCount || 0) ? ' 🔒' : '';
+        return `<tr class="${i < (rec.vLockedCount || 0) ? 'locked-row' : ''}">
+          <td class="param-col">${formatSlotAmPm(slot)}${lockIcon}</td>
+          <td>${staffShort}</td>
+          ${activeFields.map(f => {
+            const val = formatVitalValue(f.key, row[f.key]);
             return `<td class="locked-cell">${val || '—'}</td>`;
-          }).join('')}</tr>`
-        ).join('');
-
-        return `
-          <div class="rep-block-card">
-            <div style="font-size:12px;font-weight:700;color:var(--primary);margin:0 0 6px 0">${blockLabels[bIdx]}</div>
-            <div class="table-wrap" style="max-height:none;margin-bottom:0">
-              <table class="chart-grid">
-                <thead>${staffRow}${slotRow}</thead>
-                <tbody>${bodyRows}</tbody>
-              </table>
-            </div>
-          </div>
-        `;
+          }).join('')}
+        </tr>`;
       }).join('');
     }
   }
 
+  // Intake / Output Chart right below Vitals table
+  const inFields = pt.ioInFields || DEFAULT_IO_IN;
+  const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
+  const drugsHeading = [...document.querySelectorAll('#tab-reports h4')].find(h => /drugs/i.test(h.textContent));
+  let ioSection = document.getElementById('repIoSection');
+  if (!ioSection) {
+    ioSection = document.createElement('div');
+    ioSection.id = 'repIoSection';
+    ioSection.style.marginBottom = '12px';
+    ioSection.innerHTML = `
+      <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Intake / Output Chart</h4>
+      <div class="table-wrap" style="max-height:none;overflow-x:auto;overflow-y:visible">
+        <table class="chart-grid" id="repIoTable">
+          <thead id="repIoHead"></thead>
+          <tbody id="repIoBody"></tbody>
+        </table>
+      </div>
+    `;
+    if (stackHost) stackHost.insertAdjacentElement('afterend', ioSection);
+    else if (drugsHeading) drugsHeading.insertAdjacentElement('beforebegin', ioSection);
+  }
+
+  const ioHead = document.getElementById('repIoHead');
+  const ioBody = document.getElementById('repIoBody');
+  if (ioHead && ioBody) {
+    ioHead.innerHTML = `<tr>
+      <th rowspan="2" class="sticky-col">TIME</th>
+      <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
+      <th colspan="${outFields.length + 1}" class="th-out">OUTPUT (ml)</th>
+      <th rowspan="2">BALANCE</th>
+    </tr><tr>
+      ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOTAL IN</th>
+      ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOTAL OUT</th>
+    </tr>`;
+
+    ioBody.innerHTML = SLOTS.map((slot, i) => {
+      const d = (rec.io && rec.io[slot]) || {};
+      const inVals = d.inVals || {};
+      const outVals = d.outVals || {};
+      const rIn = inFields.reduce((s, f) => s + (parseFloat(inVals[f.key]) || 0), 0);
+      const rOut = outFields.reduce((s, f) => s + (parseFloat(outVals[f.key]) || 0), 0);
+      const lockIcon = i < (rec.ioLockedCount || 0) ? ' 🔒' : '';
+      return `<tr class="${i < (rec.ioLockedCount || 0) ? 'locked-row' : ''}">
+        <td class="param-col">${formatSlotAmPm(slot)}${lockIcon}</td>
+        ${inFields.map(f => `<td>${inVals[f.key] ?? '—'}</td>`).join('')}
+        <td class="locked-cell">${rIn}</td>
+        ${outFields.map(f => `<td>${outVals[f.key] ?? '—'}</td>`).join('')}
+        <td class="locked-cell">${rOut}</td>
+        <td class="locked-cell">${rIn - rOut}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const dBody = document.querySelector('#repDrugsTable tbody');
+  if (dBody) {
+    const drugs = rec.drugs || [];
+    dBody.innerHTML = drugs.length
+      ? drugs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.day || 'Day 1'}</td><td>${r.drug || '—'}</td><td>${r.route || '—'}</td><td>${r.startTime || '—'}</td><td>${r.endTime || '—'}</td><td>${r.remark || '—'}</td><td>${r.locked ? '🔒 Locked' : 'Pending'}</td></tr>`).join('')
+      : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+  }
+
+  setText('repMorning', rec.notes?.morning || '—');
+  setText('repEvening', rec.notes?.evening || '—');
+  setText('repNight', rec.notes?.night || '—');
+  setText('repDoc', rec.notes?.doc || '—');
+  setText('repPlanInv', rec.notes?.planInv || '—');
+  setText('repNotesRemark', rec.notes?.remark || '—');
+
+  const hBody = document.querySelector('#repHandoverTable tbody');
+  if (hBody) {
+    const hos = rec.handovers || [];
+    hBody.innerHTML = hos.length
+      ? hos.map(r => `<tr><td>${r.time || '—'}</td><td>${r.shift || '—'}</td><td>${r.from || '—'}</td><td>${r.to || '—'}</td><td>${r.remark || '—'}</td></tr>`).join('')
+      : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
+  }
+}
   // Intake / Output Report right below Vitals blocks stack
   const inFields = pt.ioInFields || DEFAULT_IO_IN;
   const outFields = pt.ioOutFields || DEFAULT_IO_OUT;

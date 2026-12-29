@@ -1579,8 +1579,7 @@ window.addEventListener('unhandledrejection', e => {
 session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, role: demoRole.value, shift: shiftType.value };
       loginCard.classList.add('hidden'); appCard.classList.remove('hidden'); sessionBar.classList.remove('hidden');
       userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
-      if (typeof printTabDebug === 'function') printTabDebug('login');
-      printTabDebug('login');
+      if (typeof printTabDebug === 'function') printTabDebug('login');printTabDebug('login');
       syncUI();
       if (session.role !== 'Admin') switchTab('vitals', document.getElementById('tabBtn-vitals'));
     }

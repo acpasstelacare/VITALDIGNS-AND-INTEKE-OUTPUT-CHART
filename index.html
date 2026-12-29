@@ -356,7 +356,33 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     .box { border: 1px solid var(--border); padding: 8px; background: #f8fafc; border-radius: 8px; text-align: center; }
     .box span { font-size: 10px; color: #475569; display: block; font-weight: 600; }
     .box strong { font-size: 15px; color: var(--primary); display: block; margin-top: 2px; }
-
+#repIoSection .totals .box {
+  border-width: 1.5px;
+}
+#repIoSection .totals .box:nth-child(1) {
+  background: #bfdbfe;
+  border-color: #1d4ed8;
+}
+#repIoSection .totals .box:nth-child(1) span,
+#repIoSection .totals .box:nth-child(1) strong {
+  color: #0f4c81;
+}
+#repIoSection .totals .box:nth-child(2) {
+  background: #fde68a;
+  border-color: #b45309;
+}
+#repIoSection .totals .box:nth-child(2) span,
+#repIoSection .totals .box:nth-child(2) strong {
+  color: #92400e;
+}
+#repIoSection .totals .box:nth-child(3) {
+  background: #cbd5e1;
+  border-color: #334155;
+}
+#repIoSection .totals .box:nth-child(3) span,
+#repIoSection .totals .box:nth-child(3) strong {
+  color: #0f172a;
+}
     .notes-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .note-box { border: 1px solid var(--grid); border-radius: 6px; padding: 8px; background: #f8fafc; }
     .note-box h4 { margin: 0 0 4px 0; font-size: 12px; color: var(--primary); }

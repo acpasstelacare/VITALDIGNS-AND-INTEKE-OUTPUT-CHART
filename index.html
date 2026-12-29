@@ -337,6 +337,33 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 .vf-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
 .vf-check-row { display: flex; align-items: center; gap: 7px; }
 .vf-check-row span { font-size: 12px; font-weight: 600; line-height: 1.25; }
+    .vf-slot-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+  border: 1px solid #93c5fd;
+  border-left: 4px solid var(--primary);
+  border-radius: 9px;
+}
+.vf-slot-banner label { margin: 0; font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; }
+.vf-slot-banner select { width: auto; min-width: 210px; font-weight: 700; background: #fff; }
+.vf-choice-group { display: inline-flex; gap: 6px; }
+.vf-choice-btn {
+  width: auto !important;
+  padding: 5px 11px !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #fff !important;
+  color: #334155 !important;
+  font-weight: 700 !important;
+}
+.vf-choice-btn.active-done { background: #15803d !important; color: #fff !important; border-color: #15803d !important; }
+.vf-choice-btn.active-notdone { background: #b45309 !important; color: #fff !important; border-color: #b45309 !important; }
   </style>
 </head>
 <body>
@@ -1204,7 +1231,7 @@ function syncVitalsSlotCompletion(pt, rec, slot, idx) {
   const vRow = getVitalsSlotState(rec, activeSlot);
 
  document.getElementById('dynamicVitalsInputs').innerHTML =
-    `<div class="vf-card"><label>Hour Slot</label><select id="vSlot"></select></div>` +
+    `<div class="vf-slot-banner"><label for="vSlot">Active Hour Slot</label><select id="vSlot"></select></div>` +
     activeFields.map(f => {
       const cfg = VITAL_UNIT_CONFIG[f.key];
       const isLocked = Boolean(vRow._lockedFields[f.key]);
@@ -1239,19 +1266,18 @@ function syncVitalsSlotCompletion(pt, rec, slot, idx) {
         </div>`;
       }
       if (cfg && cfg.type === 'checkbox') {
-        const isDone = vRow[f.key] === cfg.doneText;
-        const isDash = vRow[f.key] === '—';
+        const doneText = cfg.doneText || 'DONE';
+        const isDone = vRow[f.key] === doneText;
+        const isNotDone = vRow[f.key] === '—';
+        const curChoice = isDone ? 'DONE' : (isNotDone ? 'NOT_DONE' : '');
         return `<div class="vf-card ${stateClass}" style="grid-column: span 2">
-          <div class="vf-head">
-            <div class="vf-check-row">
-              <input id="vField_${f.key}" type="checkbox" ${isDone ? 'checked' : ''} ${isLocked || isPending ? 'disabled' : ''} onchange="if(this.checked)document.getElementById('vDash_${f.key}').value=''" />
-              <span>${f.label}</span>
+          <div class="vf-head"><label>${f.label}</label>${badgeHtml}</div>
+          <input id="vChoice_${f.key}" type="hidden" value="${curChoice}" />
+          <div class="vf-actions" style="justify-content:space-between">
+            <div class="vf-choice-group">
+              <button type="button" id="vDoneBtn_${f.key}" class="vf-choice-btn ${curChoice === 'DONE' ? 'active-done' : ''}" ${isLocked || isPending ? 'disabled' : ''} onclick="setVitalChoice('${f.key}','DONE')">DONE</button>
+              <button type="button" id="vNotDoneBtn_${f.key}" class="vf-choice-btn ${curChoice === 'NOT_DONE' ? 'active-notdone' : ''}" ${isLocked || isPending ? 'disabled' : ''} onclick="setVitalChoice('${f.key}','NOT_DONE')">NOT DONE</button>
             </div>
-            ${badgeHtml}
-          </div>
-          <input id="vDash_${f.key}" type="hidden" value="${isDash ? '-' : ''}" />
-          <div class="vf-actions">
-            <button type="button" id="vDashBtn_${f.key}" class="mini-btn ${isDash ? 'warn' : 'secondary'}" ${isLocked || isPending ? 'disabled' : ''} onclick="const h=document.getElementById('vDash_${f.key}');const cb=document.getElementById('vField_${f.key}');const next=h.value==='-'?'':'-';h.value=next;if(next==='-')cb.checked=false;this.classList.toggle('warn',next==='-');">—</button>
             ${actionHtml}
           </div>
         </div>`;

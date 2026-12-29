@@ -709,78 +709,77 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
         </div>
       </div>
 
-      <!-- TAB 5: REPORT CALENDAR -->
-      <div id="tab-reports" class="tab-section hidden">
-        <div id="calGridCard" class="card">
-          <div class="cal-toolbar">
-            <div style="display:flex;align-items:center;gap:8px">
-              <button type="button" class="secondary mini-btn" onclick="changeCalendarMonth(-1)">← Prev</button>
-              <span id="calMonthTitle" class="cal-month-title">December 2026</span>
-              <button type="button" class="secondary mini-btn" onclick="changeCalendarMonth(1)">Next →</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span id="calServiceStartInfo" style="font-size:12px;color:#475569;font-weight:600"></span>
-              <button type="button" class="mini-btn" onclick="jumpToTodayInCalendar()">Today</button>
-            </div>
-          </div>
-          <div class="cal-grid" id="calendarGrid"></div>
-        </div>
-
-        <div class="card chart-card">
-          <h3>
-            <span>Day Report: <span id="reportSelectedDateLabel">—</span></span>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span id="reportDayBadge" class="day-badge">Day 1</span>
-              <button type="button" class="secondary mini-btn" onclick="loadReportDateIntoEntry()">Open in Entry Tabs</button>
-              <button type="button" class="secondary mini-btn" onclick="window.print()">Print Day Report</button>
-            </div>
-          </h3>
-
-          <div class="totals">
-            <div class="box"><span>DAY INTAKE</span><strong id="repTotIn">0 ml</strong></div>
-            <div class="box"><span>DAY OUTPUT</span><strong id="repTotOut">0 ml</strong></div>
-            <div class="box"><span>DAY BALANCE</span><strong id="repTotBal">0 ml</strong></div>
-          </div>
-
-          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Vitals Matrix</h4>
-          <div class="table-wrap" style="max-height:260px;margin-bottom:12px">
-            <table class="chart-grid">
-              <thead id="repVitalsHead"></thead>
-              <tbody id="repVitalsBody"></tbody>
-            </table>
-          </div>
-
-          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Drugs &amp; Lines</h4>
-          <div class="table-wrap" style="max-height:180px;margin-bottom:12px">
-            <table class="data-table" id="repDrugsTable">
-              <thead><tr><th>#</th><th>Time</th><th>Drug</th><th>Route</th><th>Dose</th><th>Sched</th><th>Lines</th><th>Staff</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-
-          <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Notes &amp; Handover</h4>
-         <div class="notes-cards">
-                <div class="note-box"><h4>Morning</h4><p id="repMorning"></p></div>
-                <div class="note-box"><h4>Evening</h4><p id="repEvening"></p></div>
-                <div class="note-box"><h4>Night</h4><p id="repNight"></p></div>
-              </div>
-              <div class="notes-cards">
-                <div class="note-box"><h4>Doctor's Note</h4><p id="repDoc"></p></div>
-                <div class="note-box"><h4>Plan &amp; Investigation</h4><p id="repPlanInv"></p></div>
-                <div class="note-box"><h4>Remarks</h4><p id="repNotesRemark"></p></div>
-              </div>
-
-          <div class="table-wrap" style="max-height:180px">
-            <table class="data-table" id="repHandoverTable">
-              <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+     <!-- TAB 5: REPORT CALENDAR -->
+<div id="tab-reports" class="tab-section hidden">
+  <div id="calGridCard" class="card">
+    <div class="cal-toolbar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="secondary mini-btn" onclick="repChangeMonth(-1)">← Prev</button>
+        <span id="calMonthTitle" class="cal-month-title">December 2026</span>
+        <button type="button" class="secondary mini-btn" onclick="repChangeMonth(1)">Next →</button>
       </div>
-     </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span id="calServiceStartInfo" style="font-size:12px;color:#475569;font-weight:600"></span>
+        <button type="button" class="mini-btn" onclick="repJumpToday()">Today</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calendarGrid"></div>
   </div>
 
+  <div class="card chart-card">
+    <h3>
+      <span>Day Report: <span id="reportSelectedDateLabel">—</span></span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="reportDayBadge" class="day-badge">Day 1</span>
+        <button type="button" class="secondary mini-btn" onclick="repOpenInEntry()">Open in Entry Tabs</button>
+        <button type="button" class="secondary mini-btn" onclick="window.print()">Print Day Report</button>
+      </div>
+    </h3>
+
+    <div class="totals">
+      <div class="box"><span>DAY INTAKE</span><strong id="repTotIn">0 ml</strong></div>
+      <div class="box"><span>DAY OUTPUT</span><strong id="repTotOut">0 ml</strong></div>
+      <div class="box"><span>DAY BALANCE</span><strong id="repTotBal">0 ml</strong></div>
+    </div>
+
+    <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Vitals Matrix</h4>
+    <div class="table-wrap" style="max-height:260px;margin-bottom:12px">
+      <table class="chart-grid">
+        <thead id="repVitalsHead"></thead>
+        <tbody id="repVitalsBody"></tbody>
+      </table>
+    </div>
+
+    <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Drugs &amp; Lines</h4>
+    <div class="table-wrap" style="max-height:180px;margin-bottom:12px">
+      <table class="data-table" id="repDrugsTable">
+        <thead>
+          <tr><th>#</th><th>Day</th><th>Drug</th><th>Route</th><th>Start</th><th>End</th><th>Remark</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Notes &amp; Handover</h4>
+    <div class="notes-cards">
+      <div class="note-box"><h4>Morning</h4><p id="repMorning">—</p></div>
+      <div class="note-box"><h4>Evening</h4><p id="repEvening">—</p></div>
+      <div class="note-box"><h4>Night</h4><p id="repNight">—</p></div>
+    </div>
+    <div class="notes-cards">
+      <div class="note-box"><h4>Doctor's Note</h4><p id="repDoc">—</p></div>
+      <div class="note-box"><h4>Plan &amp; Investigation</h4><p id="repPlanInv">—</p></div>
+      <div class="note-box"><h4>Remarks</h4><p id="repNotesRemark">—</p></div>
+    </div>
+
+    <div class="table-wrap" style="max-height:180px">
+      <table class="data-table" id="repHandoverTable">
+        <thead><tr><th>Time</th><th>Shift</th><th>From</th><th>To</th><th>Remark</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
   <script>
     const SLOTS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','24:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00'];
     const TIME_BLOCKS = [SLOTS.slice(0,6), SLOTS.slice(6,12), SLOTS.slice(12,18), SLOTS.slice(18,24)];
@@ -1412,115 +1411,166 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       totIntake.textContent = `${tots.gIn} ml`; totOutput.textContent = `${tots.gOut} ml`; totBalance.textContent = `${tots.bal} ml`;
     }
 
-   function renderMonthCalendar(pt) {
-      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-      const gridEl = document.getElementById('calendarGrid');
-      const titleEl = document.getElementById('calMonthTitle');
-      const startInfoEl = document.getElementById('calServiceStartInfo');
-      if (!gridEl) return;
-      if (titleEl) titleEl.textContent = `${monthNames[calMonth]} ${calYear}`;
-      const startIso = pt.serviceStartDate || todayIso;
-      if (startInfoEl) startInfoEl.textContent = `Service Start: ${startIso}`;
+ let repState = { year: null, month: null, date: null };
 
-      const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      const firstDay = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+function repInitState(pt) {
+  const baseIso = (typeof chartDate !== 'undefined' && chartDate?.value) || selectedReportDate || todayIso;
+  if (!repState.date) repState.date = baseIso;
+  const dt = parseIsoDate(repState.date) || new Date();
+  if (repState.year === null) repState.year = dt.getFullYear();
+  if (repState.month === null) repState.month = dt.getMonth();
+  selectedReportDate = repState.date;
+  calYear = repState.year;
+  calMonth = repState.month;
+}
 
-      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
-      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+function renderMonthCalendar(pt) {
+  const grid = document.getElementById('calendarGrid');
+  if (!grid || !pt) return;
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const rec = getDayRecord(pt, iso, false);
-        const hasData = hasAnyRecordData(rec);
-        const dayInfo = computeServiceDay(startIso, iso);
-        const tots = computeIoTotals(pt, rec);
-        const isSel = iso === selectedReportDate;
-        const classes = ['cal-cell'];
-        if (hasData) classes.push('has-data');
-        if (isSel) classes.push('selected');
+  repInitState(pt);
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const titleEl = document.getElementById('calMonthTitle');
+  const startEl = document.getElementById('calServiceStartInfo');
+  if (titleEl) titleEl.textContent = `${months[repState.month]} ${repState.year}`;
 
-        const meta = hasData
-          ? `V:${rec.vLockedCount}h · IN:${tots.gIn} · OUT:${tots.gOut}`
-          : (dayInfo.dayNum > 0 ? 'No entries' : 'Before start');
+  const startIso = pt.serviceStartDate || todayIso;
+  if (startEl) startEl.textContent = `Service Start: ${startIso}`;
 
-        html += `<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${iso}')">
-          <div class="cal-top">
-            <span class="cal-num">${day}</span>
-            ${dayInfo.dayNum > 0 ? `<span class="cal-daytag">D${dayInfo.dayNum}</span>` : ''}
-          </div>
-          <div class="cal-meta">${meta}</div>
-        </button>`;
-      }
-      gridEl.innerHTML = html;
-      renderSelectedDayReport(pt);
+  const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const firstDay = new Date(repState.year, repState.month, 1).getDay();
+  const daysInMonth = new Date(repState.year, repState.month + 1, 0).getDate();
+
+  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${repState.year}-${String(repState.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const rec = getDayRecord(pt, iso, false);
+    const hasData = hasAnyRecordData(rec);
+    const dayInfo = computeServiceDay(startIso, iso);
+    const tots = computeIoTotals(pt, rec);
+    const isSel = iso === repState.date;
+
+    const cls = ['cal-cell'];
+    if (hasData) cls.push('has-data');
+    if (isSel) cls.push('selected');
+
+    const meta = hasData
+      ? `V:${rec.vLockedCount || 0}h · IN:${tots.gIn} · OUT:${tots.gOut}`
+      : (dayInfo.dayNum > 0 ? 'No entries' : 'Before start');
+
+    html += `<button type="button" class="${cls.join(' ')}" onclick="selectCalendarDate('${iso}')">
+      <div class="cal-top">
+        <span class="cal-num">${day}</span>
+        ${dayInfo.dayNum > 0 ? `<span class="cal-daytag">D${dayInfo.dayNum}</span>` : ''}
+      </div>
+      <div class="cal-meta">${meta}</div>
+    </button>`;
+  }
+
+  grid.innerHTML = html;
+  renderSelectedDayReport(pt);
+}
+
+function renderSelectedDayReport(pt) {
+  if (!pt) return;
+  repInitState(pt);
+  const iso = repState.date;
+  const rec = getDayRecord(pt, iso, false);
+  const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, iso);
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('reportSelectedDateLabel', iso);
+  setText('reportDayBadge', dayInfo.label);
+
+  const tots = computeIoTotals(pt, rec);
+  setText('repTotIn', `${tots.gIn} ml`);
+  setText('repTotOut', `${tots.gOut} ml`);
+  setText('repTotBal', `${tots.bal} ml`);
+
+  const vHead = document.getElementById('repVitalsHead');
+  const vBody = document.getElementById('repVitalsBody');
+  const activeFields = getAllVitalFieldsForPatient(pt).filter(f => (pt.fields || []).includes(f.key));
+  const lockedSlots = SLOTS.filter((_, i) => i < (rec.vLockedCount || 0));
+
+  if (vHead && vBody) {
+    if (!lockedSlots.length) {
+      vHead.innerHTML = '';
+      vBody.innerHTML = `<tr><td class="empty-msg">આ તારીખનો Vitals ડેટા નથી.</td></tr>`;
+    } else {
+      vHead.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${lockedSlots.map(s => `<th>${formatSlotAmPm(s)}</th>`).join('')}</tr>`;
+      const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
+      vBody.innerHTML = rows.map(r =>
+        `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot =>
+          `<td class="locked-cell">${formatVitalValue(r.key, rec.vitals?.[slot]?.[r.key]) || '—'}</td>`
+        ).join('')}</tr>`
+      ).join('');
     }
+  }
 
-    function renderSelectedDayReport(pt) {
-      const iso = selectedReportDate || (typeof chartDate !== 'undefined' && chartDate.value) || todayIso;
-      const rec = getDayRecord(pt, iso, false);
-      const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, iso);
-      reportSelectedDateLabel.textContent = iso;
-      reportDayBadge.textContent = dayInfo.label;
+  const dBody = document.querySelector('#repDrugsTable tbody');
+  if (dBody) {
+    const drugs = rec.drugs || [];
+    dBody.innerHTML = drugs.length
+      ? drugs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.day || 'Day 1'}</td><td>${r.drug || '—'}</td><td>${r.route || '—'}</td><td>${r.startTime || '—'}</td><td>${r.endTime || '—'}</td><td>${r.remark || '—'}</td><td>${r.locked ? '🔒 Locked' : 'Pending'}</td></tr>`).join('')
+      : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
+  }
 
-      const tots = computeIoTotals(pt, rec);
-      repTotIn.textContent = `${tots.gIn} ml`;
-      repTotOut.textContent = `${tots.gOut} ml`;
-      repTotBal.textContent = `${tots.bal} ml`;
+  setText('repMorning', rec.notes?.morning || '—');
+  setText('repEvening', rec.notes?.evening || '—');
+  setText('repNight', rec.notes?.night || '—');
+  setText('repDoc', rec.notes?.doc || '—');
+  setText('repPlanInv', rec.notes?.planInv || '—');
+  setText('repNotesRemark', rec.notes?.remark || '—');
 
-      const activeFields = getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key));
-      const lockedSlots = SLOTS.filter((_, i) => i < rec.vLockedCount);
-      if (!lockedSlots.length) {
-        repVitalsHead.innerHTML = '';
-        repVitalsBody.innerHTML = `<tr><td class="empty-msg">આ તારીખનો Vitals ડેટા નથી.</td></tr>`;
-      } else {
-        repVitalsHead.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${lockedSlots.map(s => `<th>${formatSlotAmPm(s)}</th>`).join('')}</tr>`;
-        const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
-        repVitalsBody.innerHTML = rows.map(r => `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot => `<td class="locked-cell">${formatVitalValue(r.key, rec.vitals[slot] && rec.vitals[slot][r.key]) || '—'}</td>`).join('')}</tr>`).join('');
-      }
+  const hBody = document.querySelector('#repHandoverTable tbody');
+  if (hBody) {
+    const hos = rec.handovers || [];
+    hBody.innerHTML = hos.length
+      ? hos.map(r => `<tr><td>${r.time || '—'}</td><td>${r.shift || '—'}</td><td>${r.from || '—'}</td><td>${r.to || '—'}</td><td>${r.remark || '—'}</td></tr>`).join('')
+      : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
+  }
+}
 
-      repDrugsTable.querySelector('tbody').innerHTML = (rec.drugs || []).length
-        ? rec.drugs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.day || 'Day 1'}</td><td>${r.drug}</td><td>${r.route || '—'}</td><td>${r.startTime || '—'}</td><td>${r.endTime || '—'}</td><td>${r.remark || '—'}</td><td>${r.locked ? '🔒 Locked' : 'Pending'}</td></tr>`).join('')
-        : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
-      
-      repMorning.textContent = rec.notes?.morning || '—';
-      repEvening.textContent = rec.notes?.evening || '—';
-      repNight.textContent = rec.notes?.night || '—';
-      repDoc.textContent = rec.notes?.doc || '—';
-      repPlanInv.textContent = rec.notes?.planInv || '-';
-              repNotesRemark.textContent = rec.notes?.remark || '-';
+function repChangeMonth(delta) {
+  const pt = getActivePatient();
+  repInitState(pt);
+  repState.month += delta;
+  if (repState.month < 0) { repState.month = 11; repState.year -= 1; }
+  if (repState.month > 11) { repState.month = 0; repState.year += 1; }
+  calYear = repState.year;
+  calMonth = repState.month;
+  renderMonthCalendar(pt);
+}
 
-      repHandoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).length
-        ? rec.handovers.map(r=>`<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('')
-        : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
-    }
+function repJumpToday() {
+  const dt = new Date();
+  repState.year = dt.getFullYear();
+  repState.month = dt.getMonth();
+  repState.date = toIsoDate(dt);
+  selectedReportDate = repState.date;
+  renderMonthCalendar(getActivePatient());
+}
 
-    function changeCalendarMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-      if (calMonth > 11) { calMonth = 0; calYear += 1; }
-      renderMonthCalendar(getActivePatient());
-    }
+function selectCalendarDate(iso) {
+  repState.date = iso;
+  selectedReportDate = iso;
+  renderMonthCalendar(getActivePatient());
+}
 
-    function jumpToTodayInCalendar() {
-      const dt = new Date();
-      calYear = dt.getFullYear();
-      calMonth = dt.getMonth();
-      selectedReportDate = toIsoDate(dt);
-      renderMonthCalendar(getActivePatient());
-    }
+function repOpenInEntry() {
+  if (typeof chartDate !== 'undefined' && chartDate && repState.date) {
+    chartDate.value = repState.date;
+  }
+  syncUI();
+  switchTab('vitals', document.getElementById('tabBtn-vitals'));
+}
 
-    function selectCalendarDate(iso) {
-      selectedReportDate = iso;
-      renderMonthCalendar(getActivePatient());
-    }
-
-    function loadReportDateIntoEntry() {
-      chartDate.value = selectedReportDate;
-      syncUI();
-      switchTab('vitals', document.getElementById('tabBtn-vitals'));
-    }
-
+const changeCalendarMonth = repChangeMonth;
+const jumpToTodayInCalendar = repJumpToday;
+const loadReportDateIntoEntry = repOpenInEntry;
+   
    function syncUI() {
   const st = getStore();
   const pt = getActivePatient();

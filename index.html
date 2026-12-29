@@ -2055,7 +2055,20 @@ function cancelDrugLock(rowIndex) {
   saveStore(st);
   syncUI();
 }
-
+function printTabDebug(tag) {
+  const info = [...document.querySelectorAll('.tab-section')].map(el => ({
+    id: el.id,
+    hidden: el.classList.contains('hidden'),
+    display: getComputedStyle(el).display
+  }));
+  console.log('[TAB-STATE]', tag, info);
+}
+window.addEventListener('error', e => {
+  console.error('[ERR]', e.message, 'line:', e.lineno, 'col:', e.colno);
+});
+window.addEventListener('unhandledrejection', e => {
+  console.error('[PROMISE-ERR]', e.reason);
+});
     
   </script>
 </body>

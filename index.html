@@ -287,6 +287,11 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
   min-width: 58px;
   font-size: 10.5px;
 }
+  #repIoSection .table-wrap {
+  max-height: none !important;
+  overflow-x: auto;
+  overflow-y: visible !important;
+}
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
     table.data-table th { background: #e2e8f0; white-space: nowrap; }
@@ -1616,7 +1621,7 @@ function renderSelectedDayReport(pt) {
     ioSection.style.marginBottom = '12px';
     ioSection.innerHTML = `
       <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Intake / Output Chart</h4>
-      <div class="table-wrap" style="max-height:280px">
+      <div class="table-wrap" style="max-height:none;overflow:visible">
         <table class="chart-grid" id="repIoTable">
           <thead id="repIoHead"></thead>
           <tbody id="repIoBody"></tbody>

@@ -1942,8 +1942,8 @@ function renderDrugsTable(rec) {
       }
 
      const endCell = isPeriodOpen
-        ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" />`
-        : `<span>${formatTimeAmPm(r.endTime)}</span>`;
+  ? `<input id="endTimeInput_${origIdx}" type="time" value="${r.endTime || ''}" style="width:125px" oninput="this.nextElementSibling.textContent=formatConfirmTimeAmPm(this.value).match(/\\(([^)]+)\\)/)?.[0]||''" /><small style="display:block;font-size:10.5px;color:#0f4c81">${formatConfirmTimeAmPm(r.endTime).match(/\(([^)]+)\)/)?.[0] || ''}</small>`
+  : `<span>${formatTimeAmPm(r.endTime)}</span>`;
 
       const actionCell = isPeriodOpen
         ? `<button type="button" class="mini-btn success edit-btn" onclick="completeDrugEndTime(${origIdx})">Save End Time</button>`

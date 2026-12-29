@@ -1648,7 +1648,113 @@ function markFieldError(id) {
   const el = document.getElementById(id);
   if (el) { el.style.borderColor = '#dc2626'; el.style.background = '#fef2f2'; }
 }
+function startSingleVitalFieldLock(slot, fieldKey) {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const activeDate = chartDate.value || todayIso;
+  const rec = getDayRecord(pt, activeDate, true);
+  const idx = SLOTS.indexOf(slot);
+  if (idx < 0) return;
 
+  const row = getVitalsSlotState(rec, slot);
+  const cfg = VITAL_UNIT_CONFIG[fieldKey];
+  const fieldObj = getAllVitalFieldsForPatient(pt).find(f => f.key === fieldKey);
+  const label = fieldObj?.label || fieldKey;
+
+  let formatted = '';
+  if (cfg && cfg.type === 'bp_pair') {
+    const sys = (document.getElementById(`vField_${fieldKey}_sys`)?.value || '').trim();
+    const dia = (document.getElementById(`vField_${fieldKey}_dia`)?.value || '').trim();
+    if (!sys || !dia) {
+      alert(`${label} (MAX ane MIN) banne bharva jaruri chhe (- athva 0 lakhi shako).`);
+      return;
+    }
+    formatted = `${sys === '-' ? '—' : sys}/${dia === '-' ? '—' : dia}`;
+  } else if (cfg && cfg.type === 'checkbox') {
+    const cb = document.getElementById(`vField_${fieldKey}`);
+    const dashVal = (document.getElementById(`vDash_${fieldKey}`)?.value || '').trim();
+    if (!cb?.checked && dashVal !== '-') {
+      alert(`${label} mate Tick athva — (Not Done) pasand karo.`);
+      return;
+    }
+    formatted = cb?.checked ? cfg.doneText : '—';
+  } else {
+    const raw = (document.getElementById(`vField_${fieldKey}`)?.value || '').trim();
+    if (!raw) {
+      alert(`${label} khali chhe (- athva 0 lakhi shako).`);
+      return;
+    }
+    formatted = raw === '-' ? '—' : formatVitalValue(fieldKey, raw);
+  }
+
+  row[fieldKey] = formatted;
+  row.staff = formatStaffLabel(session?.userId, session?.userName);
+  row._pendingFields[fieldKey] = Date.now() + 20000;
+  delete row._lockedFields[fieldKey];
+  saveStore(st);
+  syncUI();
+
+  const timerKey = `${pt.id}_${activeDate}_${slot}_${fieldKey}`;
+  if (fieldLockTimers[timerKey]) clearInterval(fieldLockTimers[timerKey]);
+
+  fieldLockTimers[timerKey] = setInterval(() => {
+    const curSt = getStore();
+    const curPt = curSt.patients[curSt.activePatientId];
+    const curRec = getDayRecord(curPt, activeDate, true);
+    const curRow = getVitalsSlotState(curRec, slot);
+    const until = curRow._pendingFields[fieldKey] || 0;
+    const remMs = until - Date.now();
+
+    if (!until) {
+      clearInterval(fieldLockTimers[timerKey]);
+      delete fieldLockTimers[timerKey];
+      return;
+    }
+    if (remMs <= 0) {
+      clearInterval(fieldLockTimers[timerKey]);
+      delete fieldLockTimers[timerKey];
+      delete curRow._pendingFields[fieldKey];
+      curRow._lockedFields[fieldKey] = true;
+      syncVitalsSlotCompletion(curPt, curRec, slot, idx);
+      saveStore(curSt);
+      syncUI();
+      appMsg.textContent = `${formatSlotAmPm(slot)} · ${label} Locked.`;
+    } else {
+      syncUI();
+    }
+  }, 1000);
+}
+
+function cancelSingleVitalField(slot, fieldKey) {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const activeDate = chartDate.value || todayIso;
+  const timerKey = `${pt.id}_${activeDate}_${slot}_${fieldKey}`;
+  if (fieldLockTimers[timerKey]) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+  }
+  const rec = getDayRecord(pt, activeDate, true);
+  const row = getVitalsSlotState(rec, slot);
+  delete row._pendingFields[fieldKey];
+  delete row._lockedFields[fieldKey];
+  syncVitalsSlotCompletion(pt, rec, slot, SLOTS.indexOf(slot));
+  saveStore(st);
+  syncUI();
+}
+
+function unlockSingleVitalField(slot, fieldKey) {
+  const st = getStore();
+  const pt = st.patients[st.activePatientId];
+  const activeDate = chartDate.value || todayIso;
+  const rec = getDayRecord(pt, activeDate, true);
+  const row = getVitalsSlotState(rec, slot);
+  delete row._lockedFields[fieldKey];
+  delete row._pendingFields[fieldKey];
+  syncVitalsSlotCompletion(pt, rec, slot, SLOTS.indexOf(slot));
+  saveStore(st);
+  syncUI();
+}
 function applyQuickVitals() {
   const st = getStore();
   const pt = st.patients[st.activePatientId];

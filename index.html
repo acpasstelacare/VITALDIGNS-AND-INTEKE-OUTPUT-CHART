@@ -96,19 +96,15 @@
       font-size: 12px;
       font-weight: 600;
     }
-    #dynamicVitalsInputs.grid {
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      align-items: stretch;
-    }
-    #dynamicVitalsInputs .check-pill {
-      min-width: 0;
-      max-width: 100%;
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 0 !important;
-      grid-column: span 2;
-      overflow: hidden;
-    }
+   #dynamicVitalsInputs.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+#dynamicVitalsInputs .vf-card[style*="grid-column: span 2"] {
+  grid-column: span 2;
+}
     #dynamicVitalsInputs .check-pill span {
       min-width: 0;
       white-space: normal;
@@ -335,6 +331,8 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 .vf-badge.pending { background: #fef3c7; color: #92400e; }
 .vf-badge.locked { background: #dcfce7; color: #166534; }
 .vf-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+.vf-choice-group { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+.vf-card .vf-actions { flex-wrap: nowrap; }
 .vf-check-row { display: flex; align-items: center; gap: 7px; }
 .vf-check-row span { font-size: 12px; font-weight: 600; line-height: 1.25; }
     .vf-slot-banner {
@@ -1849,13 +1847,12 @@ function startSingleVitalFieldLock(slot, fieldKey) {
     }
     formatted = `${sys === '-' ? '—' : sys}/${dia === '-' ? '—' : dia}`;
   } else if (cfg && cfg.type === 'checkbox') {
-    const cb = document.getElementById(`vField_${fieldKey}`);
-    const dashVal = (document.getElementById(`vDash_${fieldKey}`)?.value || '').trim();
-    if (!cb?.checked && dashVal !== '-') {
-      alert(`${label} mate Tick athva — (Not Done) pasand karo.`);
+    const choice = (document.getElementById(`vChoice_${fieldKey}`)?.value || '').trim();
+    if (choice !== 'DONE' && choice !== 'NOT_DONE') {
+      alert(`${label} માટે DONE અથવા NOT DONE પસંદ કરવું ફરજિયાત છે.`);
       return;
     }
-    formatted = cb?.checked ? cfg.doneText : '—';
+    formatted = choice === 'DONE' ? (cfg.doneText || 'DONE') : '—';
   } else {
     const raw = (document.getElementById(`vField_${fieldKey}`)?.value || '').trim();
     if (!raw) {
@@ -1865,15 +1862,18 @@ function startSingleVitalFieldLock(slot, fieldKey) {
     formatted = raw === '-' ? '—' : formatVitalValue(fieldKey, raw);
   }
 
+  const timerKey = `${pt.id}_${activeDate}_${slot}_${fieldKey}`;
+  if (fieldLockTimers[timerKey]) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+  }
+
   row[fieldKey] = formatted;
   row.staff = formatStaffLabel(session?.userId, session?.userName);
   row._pendingFields[fieldKey] = Date.now() + 20000;
   delete row._lockedFields[fieldKey];
   saveStore(st);
   syncUI();
-
-  const timerKey = `${pt.id}_${activeDate}_${slot}_${fieldKey}`;
-  if (fieldLockTimers[timerKey]) clearInterval(fieldLockTimers[timerKey]);
 
   fieldLockTimers[timerKey] = setInterval(() => {
     const curSt = getStore();
@@ -1902,7 +1902,6 @@ function startSingleVitalFieldLock(slot, fieldKey) {
     }
   }, 1000);
 }
-
 function cancelSingleVitalField(slot, fieldKey) {
   const st = getStore();
   const pt = st.patients[st.activePatientId];
@@ -1959,11 +1958,16 @@ function applyQuickVitals() {
       const dia = (diaEl?.value || '').trim();
       if (!sys) { missingIds.push(`vField_${f.key}_sys`); missingLabels.push(`${f.label} (MAX)`); }
       if (!dia) { missingIds.push(`vField_${f.key}_dia`); missingLabels.push(`${f.label} (MIN)`); }
-      rowObj[f.key] = (sys && dia) ? `${sys}/${dia}` : '';
+      rowObj[f.key] = (sys && dia) ? `${sys === '-' ? '—' : sys}/${dia === '-' ? '—' : dia}` : '';
     } else if (cfg && cfg.type === 'checkbox') {
-      const cb = document.getElementById(`vField_${f.key}`);
-      if (!cb?.checked) { missingIds.push(`vField_${f.key}`); missingLabels.push(f.label); }
-      rowObj[f.key] = cb?.checked ? cfg.doneText : '';
+      const choice = (document.getElementById(`vChoice_${f.key}`)?.value || '').trim();
+      if (choice !== 'DONE' && choice !== 'NOT_DONE') {
+        missingIds.push(`vDoneBtn_${f.key}`);
+        missingLabels.push(f.label);
+        rowObj[f.key] = '';
+      } else {
+        rowObj[f.key] = choice === 'DONE' ? (cfg.doneText || 'DONE') : '—';
+      }
     } else {
       const inp = document.getElementById(`vField_${f.key}`);
       const v = (inp?.value || '').trim();
@@ -1972,10 +1976,18 @@ function applyQuickVitals() {
     }
   });
 
-  clearAllFieldHighlights(activeFields.flatMap(f => [`vField_${f.key}`, `vField_${f.key}_sys`, `vField_${f.key}_dia`]));
+  clearAllFieldHighlights([
+    ...activeFields.flatMap(f => [
+      `vField_${f.key}`,
+      `vField_${f.key}_sys`,
+      `vField_${f.key}_dia`,
+      `vDoneBtn_${f.key}`
+    ])
+  ]);
+
   if (missingLabels.length) {
     missingIds.forEach(markFieldError);
-    alert('બધા ખાના ભરવા ફરજિયાત છે (value ન હોય તો - અથવા 0 લખો). Lock નહીં થાય:\n• ' + missingLabels.join('\n• '));
+    alert('બધા ખાના ભરવા ફરજિયાત છે (value ન હોય તો - અથવા 0, અને DONE/NOT DONE પસંદ કરો). Lock નહીં થાય:\n• ' + missingLabels.join('\n• '));
     return;
   }
 
@@ -1996,7 +2008,16 @@ function applyQuickVitals() {
       const curRec = getDayRecord(curPt, activeDate, true);
       if (curRec.vLockedCount !== idx) { syncUI(); return; }
 
-      curRec.vitals[slot] = rowObj;
+      const existingRow = getVitalsSlotState(curRec, slot);
+      const lockedMap = { ...(existingRow._lockedFields || {}) };
+      activeFields.forEach(f => { lockedMap[f.key] = true; });
+
+      curRec.vitals[slot] = {
+        ...existingRow,
+        ...rowObj,
+        _lockedFields: lockedMap,
+        _pendingFields: {}
+      };
       curRec.vLockedCount = idx + 1;
       activeVitalsBlock = Math.min(3, Math.floor(idx / 6));
       document.querySelectorAll('#vitalsBlockTabs button').forEach((b, i) => b.classList.toggle('active', i === activeVitalsBlock));
@@ -2597,7 +2618,18 @@ function cancelDrugLock(rowIndex) {
   saveStore(st);
   syncUI();
 }
+function setVitalChoice(fieldKey, choice) {
+  const hid = document.getElementById(`vChoice_${fieldKey}`);
+  const doneBtn = document.getElementById(`vDoneBtn_${fieldKey}`);
+  const notDoneBtn = document.getElementById(`vNotDoneBtn_${fieldKey}`);
+  if (!hid) return;
 
+  const next = hid.value === choice ? '' : choice;
+  hid.value = next;
+
+  if (doneBtn) doneBtn.classList.toggle('active-done', next === 'DONE');
+  if (notDoneBtn) notDoneBtn.classList.toggle('active-notdone', next === 'NOT_DONE');
+}
     
   </script>
 </body>

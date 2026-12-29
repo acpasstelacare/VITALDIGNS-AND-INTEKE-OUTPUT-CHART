@@ -827,11 +827,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       </div>
     </h3>
 
-    <div class="totals">
-      <div class="box"><span>DAY INTAKE</span><strong id="repTotIn">0 ml</strong></div>
-      <div class="box"><span>DAY OUTPUT</span><strong id="repTotOut">0 ml</strong></div>
-      <div class="box"><span>DAY BALANCE</span><strong id="repTotBal">0 ml</strong></div>
-    </div>
+  
 
     <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Vitals Matrix</h4>
     <div class="table-wrap" style="max-height:260px;margin-bottom:12px">
@@ -1642,8 +1638,13 @@ function renderSelectedDayReport(pt) {
     ioSection = document.createElement('div');
     ioSection.id = 'repIoSection';
     ioSection.style.marginBottom = '12px';
-    ioSection.innerHTML = `
+   ioSection.innerHTML = `
       <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Intake / Output Chart</h4>
+      <div class="totals">
+        <div class="box"><span>DAY INTAKE</span><strong id="repTotIn">0 ml</strong></div>
+        <div class="box"><span>DAY OUTPUT</span><strong id="repTotOut">0 ml</strong></div>
+        <div class="box"><span>DAY BALANCE</span><strong id="repTotBal">0 ml</strong></div>
+      </div>
       <div class="table-wrap" style="max-height:none;overflow-x:auto;overflow-y:visible">
         <table class="chart-grid" id="repIoTable">
           <thead id="repIoHead"></thead>

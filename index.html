@@ -1491,21 +1491,19 @@ function renderSelectedDayReport(pt) {
   const vHead = document.getElementById('repVitalsHead');
   const vBody = document.getElementById('repVitalsBody');
   const activeFields = getAllVitalFieldsForPatient(pt).filter(f => (pt.fields || []).includes(f.key));
-  const lockedSlots = SLOTS.filter((_, i) => i < (rec.vLockedCount || 0));
 
   if (vHead && vBody) {
-    if (!lockedSlots.length) {
-      vHead.innerHTML = '';
-      vBody.innerHTML = `<tr><td class="empty-msg">આ તારીખનો Vitals ડેટા નથી.</td></tr>`;
-    } else {
-      vHead.innerHTML = `<tr><th class="sticky-col">PARAMETER</th>${lockedSlots.map(s => `<th>${formatSlotAmPm(s)}</th>`).join('')}</tr>`;
-      const rows = [...activeFields.map(f => ({ key: f.key, label: f.label })), { key: 'staff', label: 'STAFF ID' }];
-      vBody.innerHTML = rows.map(r =>
-        `<tr><td class="param-col">${r.label}</td>${lockedSlots.map(slot =>
-          `<td class="locked-cell">${formatVitalValue(r.key, rec.vitals?.[slot]?.[r.key]) || '—'}</td>`
-        ).join('')}</tr>`
-      ).join('');
-    }
+    const staffRow = `<tr><th class="sticky-col">STAFF ID / NAME</th>${SLOTS.map(s => `<th>${rec.vitals?.[s]?.staff || '—'}</th>`).join('')}</tr>`;
+    const slotRow = `<tr><th class="sticky-col">PARAMETER</th>${SLOTS.map((s, i) => `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(i, rec.vLockedCount || 0)}</th>`).join('')}</tr>`;
+    vHead.innerHTML = staffRow + slotRow;
+
+    const rows = activeFields.map(f => ({ key: f.key, label: f.label }));
+    vBody.innerHTML = rows.map(r =>
+      `<tr><td class="param-col">${r.label}</td>${SLOTS.map(slot => {
+        const val = formatVitalValue(r.key, rec.vitals?.[slot]?.[r.key]);
+        return `<td class="locked-cell">${val || '—'}</td>`;
+      }).join('')}</tr>`
+    ).join('');
   }
 
   const dBody = document.querySelector('#repDrugsTable tbody');
@@ -1531,7 +1529,6 @@ function renderSelectedDayReport(pt) {
       : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
   }
 }
-
 function repChangeMonth(delta) {
   const pt = getActivePatient();
   repInitState(pt);

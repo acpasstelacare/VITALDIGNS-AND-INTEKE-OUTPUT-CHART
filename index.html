@@ -302,6 +302,45 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
   white-space: nowrap;
   padding: 5px 6px;
 }
+    #repVitalsTable {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  font-size: 10.5px;
+}
+#repVitalsTable th,
+#repVitalsTable td {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 4px 3px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  line-height: 1.2;
+}
+#repVitalsTable th:first-child,
+#repVitalsTable td:first-child {
+  position: static !important;
+  width: 84px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
+  white-space: nowrap !important;
+  padding: 4px 5px !important;
+}
+#repVitalsTable th:nth-child(2),
+#repVitalsTable td:nth-child(2) {
+  position: static !important;
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  font-size: 10px;
+}
+#tab-reports #repVitalsWrap {
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  max-height: none !important;
+}
     table.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
     table.data-table th { background: #e2e8f0; white-space: nowrap; }
@@ -1562,11 +1601,13 @@ function renderSelectedDayReport(pt) {
       tableWrap.style.overflowY = 'visible';
       stackHost = tableWrap;
 
+      tableWrap.id = 'repVitalsWrap';
       const vTable = tableWrap.querySelector('table');
       if (vTable) {
+        vTable.id = 'repVitalsTable';
         vTable.style.width = '100%';
-        vTable.style.minWidth = `${Math.max(820, (activeFields.length + 2) * 96)}px`;
-        vTable.style.tableLayout = 'auto';
+        vTable.style.minWidth = '0';
+        vTable.style.tableLayout = 'fixed';
       }
 
       vHead.innerHTML = `<tr>

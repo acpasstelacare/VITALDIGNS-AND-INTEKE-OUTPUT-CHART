@@ -1525,13 +1525,6 @@ function renderMonthCalendar(pt) {
   renderSelectedDayReport(pt);
 }
 
-let repVitalsBlock = 0;
-
-function switchRepVitalsBlock(blockIdx) {
-  repVitalsBlock = Math.max(0, Math.min(3, Number(blockIdx) || 0));
-  const pt = typeof getActivePatient === 'function' ? getActivePatient() : null;
-  if (pt) renderSelectedDayReport(pt);
-}
 
 function renderSelectedDayReport(pt) {
   if (!pt) return;
@@ -1596,8 +1589,7 @@ function renderSelectedDayReport(pt) {
           }).join('')}
         </tr>`;
       }).join('');
-    }
-  }
+   
 
   // Intake / Output Chart right below Vitals table
   const inFields = pt.ioInFields || DEFAULT_IO_IN;
@@ -1675,83 +1667,7 @@ function renderSelectedDayReport(pt) {
       : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
   }
 }
-  // Intake / Output Report right below Vitals blocks stack
-  const inFields = pt.ioInFields || DEFAULT_IO_IN;
-  const outFields = pt.ioOutFields || DEFAULT_IO_OUT;
-  const drugsHeading = [...document.querySelectorAll('#tab-reports h4')].find(h => /drugs/i.test(h.textContent));
-  let ioSection = document.getElementById('repIoSection');
-  if (!ioSection) {
-    ioSection = document.createElement('div');
-    ioSection.id = 'repIoSection';
-    ioSection.style.marginBottom = '12px';
-    ioSection.innerHTML = `
-      <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Intake / Output Chart</h4>
-      <div class="table-wrap" style="max-height:none;overflow:visible">
-        <table class="chart-grid" id="repIoTable">
-          <thead id="repIoHead"></thead>
-          <tbody id="repIoBody"></tbody>
-        </table>
-      </div>
-    `;
-    if (stackHost) stackHost.insertAdjacentElement('afterend', ioSection);
-    else if (drugsHeading) drugsHeading.insertAdjacentElement('beforebegin', ioSection);
-  }
-
-  const ioHead = document.getElementById('repIoHead');
-  const ioBody = document.getElementById('repIoBody');
-  if (ioHead && ioBody) {
-    ioHead.innerHTML = `<tr>
-      <th rowspan="2" class="sticky-col">TIME</th>
-      <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
-      <th colspan="${outFields.length + 1}" class="th-out">OUTPUT (ml)</th>
-      <th rowspan="2">BALANCE</th>
-    </tr><tr>
-      ${inFields.map(f => `<th class="th-in">${f.label}</th>`).join('')}<th class="th-in">TOTAL IN</th>
-      ${outFields.map(f => `<th class="th-out">${f.label}</th>`).join('')}<th class="th-out">TOTAL OUT</th>
-    </tr>`;
-
-    ioBody.innerHTML = SLOTS.map((slot, i) => {
-      const d = (rec.io && rec.io[slot]) || {};
-      const inVals = d.inVals || {};
-      const outVals = d.outVals || {};
-      const rIn = inFields.reduce((s, f) => s + (parseFloat(inVals[f.key]) || 0), 0);
-      const rOut = outFields.reduce((s, f) => s + (parseFloat(outVals[f.key]) || 0), 0);
-      const lockIcon = i < (rec.ioLockedCount || 0) ? ' 🔒' : '';
-      return `<tr class="${i < (rec.ioLockedCount || 0) ? 'locked-row' : ''}">
-        <td class="param-col">${formatSlotAmPm(slot)}${lockIcon}</td>
-        ${inFields.map(f => `<td>${inVals[f.key] ?? '—'}</td>`).join('')}
-        <td class="locked-cell">${rIn}</td>
-        ${outFields.map(f => `<td>${outVals[f.key] ?? '—'}</td>`).join('')}
-        <td class="locked-cell">${rOut}</td>
-        <td class="locked-cell">${rIn - rOut}</td>
-      </tr>`;
-    }).join('');
-  }
-
-  const dBody = document.querySelector('#repDrugsTable tbody');
-  if (dBody) {
-    const drugs = rec.drugs || [];
-    dBody.innerHTML = drugs.length
-      ? drugs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.day || 'Day 1'}</td><td>${r.drug || '—'}</td><td>${r.route || '—'}</td><td>${r.startTime || '—'}</td><td>${r.endTime || '—'}</td><td>${r.remark || '—'}</td><td>${r.locked ? '🔒 Locked' : 'Pending'}</td></tr>`).join('')
-      : `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
-  }
-
-  setText('repMorning', rec.notes?.morning || '—');
-  setText('repEvening', rec.notes?.evening || '—');
-  setText('repNight', rec.notes?.night || '—');
-  setText('repDoc', rec.notes?.doc || '—');
-  setText('repPlanInv', rec.notes?.planInv || '—');
-  setText('repNotesRemark', rec.notes?.remark || '—');
-
-  const hBody = document.querySelector('#repHandoverTable tbody');
-  if (hBody) {
-    const hos = rec.handovers || [];
-    hBody.innerHTML = hos.length
-      ? hos.map(r => `<tr><td>${r.time || '—'}</td><td>${r.shift || '—'}</td><td>${r.from || '—'}</td><td>${r.to || '—'}</td><td>${r.remark || '—'}</td></tr>`).join('')
-      : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
-  }
-}
-function repChangeMonth(delta) {
+ function repChangeMonth(delta) {
   const pt = getActivePatient();
   repInitState(pt);
   repState.month += delta;

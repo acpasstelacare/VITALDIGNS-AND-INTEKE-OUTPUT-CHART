@@ -1589,7 +1589,8 @@ function renderSelectedDayReport(pt) {
           }).join('')}
         </tr>`;
       }).join('');
-   
+    }
+  }
 
   // Intake / Output Chart right below Vitals table
   const inFields = pt.ioInFields || DEFAULT_IO_IN;
@@ -1666,8 +1667,7 @@ function renderSelectedDayReport(pt) {
       ? hos.map(r => `<tr><td>${r.time || '—'}</td><td>${r.shift || '—'}</td><td>${r.from || '—'}</td><td>${r.to || '—'}</td><td>${r.remark || '—'}</td></tr>`).join('')
       : `<tr><td colspan="5" class="empty-msg">No handover logged.</td></tr>`;
   }
-}
- function repChangeMonth(delta) {
+} function repChangeMonth(delta) {
   const pt = getActivePatient();
   repInitState(pt);
   repState.month += delta;

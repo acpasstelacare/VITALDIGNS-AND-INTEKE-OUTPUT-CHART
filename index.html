@@ -1412,11 +1412,15 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       totIntake.textContent = `${tots.gIn} ml`; totOutput.textContent = `${tots.gOut} ml`; totBalance.textContent = `${tots.bal} ml`;
     }
 
-    function renderMonthCalendar(pt) {
+   function renderMonthCalendar(pt) {
       const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-      calMonthTitle.textContent = `${monthNames[calMonth]} ${calYear}`;
+      const gridEl = document.getElementById('calendarGrid');
+      const titleEl = document.getElementById('calMonthTitle');
+      const startInfoEl = document.getElementById('calServiceStartInfo');
+      if (!gridEl) return;
+      if (titleEl) titleEl.textContent = `${monthNames[calMonth]} ${calYear}`;
       const startIso = pt.serviceStartDate || todayIso;
-      calServiceStartInfo.textContent = `Service Start: ${startIso}`;
+      if (startInfoEl) startInfoEl.textContent = `Service Start: ${startIso}`;
 
       const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -1448,12 +1452,12 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
           <div class="cal-meta">${meta}</div>
         </button>`;
       }
-      calendarGrid.innerHTML = html;
+      gridEl.innerHTML = html;
       renderSelectedDayReport(pt);
     }
 
     function renderSelectedDayReport(pt) {
-      const iso = selectedReportDate || chartDate.value || todayIso;
+      const iso = selectedReportDate || (typeof chartDate !== 'undefined' && chartDate.value) || todayIso;
       const rec = getDayRecord(pt, iso, false);
       const dayInfo = computeServiceDay(pt.serviceStartDate || todayIso, iso);
       reportSelectedDateLabel.textContent = iso;
@@ -1729,7 +1733,16 @@ if (target) { target.classList.remove('hidden');
   const activeBtn = btn || document.getElementById('tabBtn-' + name);
   if (activeBtn) activeBtn.classList.add('active');
       if (name === 'reports') {
-  renderMonthCalendar(getActivePatient());
+  if (name === 'reports') {
+        try {
+          renderMonthCalendar(getActivePatient());
+        } catch (err) {
+          console.error('Report calendar error:', err);
+          if (typeof appMsg !== 'undefined' && appMsg) {
+            appMsg.textContent = 'Report calendar load error: ' + err.message;
+          }
+        }
+      }
 }
       
 }

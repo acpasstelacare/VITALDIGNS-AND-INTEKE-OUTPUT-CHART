@@ -1728,15 +1728,6 @@ function applyQuickIO() {
     }
   }, 1000);
 }
-```[cite: 9, 13]
-
-### Step 3: Deploy & Verify
-1. **Commit changes...** → **Actions** ✓ → **Ctrl + Shift + R**.
-2. 10:00 AM slot માં એક field ખાલી રાખીને **Submit Vitals** દબાવો: alert આવશે, border લાલ થશે, અને slot `10:00 AM` પર જ રહેશે[cite: 13].
-3. બાકીના ખાનામાં `-` અથવા `0` લખીને **Submit Vitals** દબાવો: `Lock in 20s` દેખાશે, 20s પછી `10:00 AM` lock થઈને `11:00 AM` પર જશે[cite: 13].
-
-શું તમારે **I/O** ના `type="number"` inputs ને `type="text"` કરવા છે જેથી યુઝર સીધું `-` પણ ટાઈપ કરી શકે (અત્યારે number box માં `-` typing browser-dependent હોય છે)?[cite: 9]
-
   function saveDrugEntry() {
   const st = getStore();
   const pt = st.patients[st.activePatientId];

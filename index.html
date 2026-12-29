@@ -1501,44 +1501,68 @@ function renderSelectedDayReport(pt) {
   const activeFields = getAllVitalFieldsForPatient(pt).filter(f => (pt.fields || []).includes(f.key));
 
   if (vHead && vBody) {
+    const bar = document.getElementById('repVitalsBlockTabs');
+    if (bar) bar.remove();
+
     const tableWrap = vHead.closest('.table-wrap');
-    let bar = document.getElementById('repVitalsBlockTabs');
-    if (!bar && tableWrap && tableWrap.parentNode) {
-      bar = document.createElement('div');
-      bar.id = 'repVitalsBlockTabs';
-      bar.className = 'sub-tabs';
-      tableWrap.parentNode.insertBefore(bar, tableWrap);
-    }
-    const blockLabels = [
-      '08:00 AM – 01:00 PM',
-      '02:00 PM – 07:00 PM',
-      '08:00 PM – 01:00 AM',
-      '02:00 AM – 07:00 AM'
-    ];
-    if (bar) {
-      bar.innerHTML = blockLabels.map((lbl, i) =>
-        `<button type="button" class="${i === repVitalsBlock ? 'active' : ''}" onclick="switchRepVitalsBlock(${i})">${lbl}</button>`
-      ).join('');
-    }
+    const host = tableWrap?.parentNode;
+    if (tableWrap && host) {
+      tableWrap.classList.add('hidden');
+      let stack = document.getElementById('repVitalsBlocksStack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'repVitalsBlocksStack';
+        stack.style.display = 'flex';
+        stack.style.flexDirection = 'column';
+        stack.style.gap = '12px';
+        stack.style.marginBottom = '12px';
+        tableWrap.insertAdjacentElement('afterend', stack);
+      }
 
-    const blockSlots = (TIME_BLOCKS && TIME_BLOCKS[repVitalsBlock]) || SLOTS.slice(0, 6);
-    const staffRow = `<tr><th class="sticky-col">STAFF ID / NAME</th>${blockSlots.map(s => {
-      const raw = String(rec.vitals?.[s]?.staff || '—').trim();
-      return `<th>${raw || '—'}</th>`;
-    }).join('')}</tr>`;
-    const slotRow = `<tr><th class="sticky-col">PARAMETER</th>${blockSlots.map(s => {
-      const idx = SLOTS.indexOf(s);
-      return `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(idx, rec.vLockedCount || 0)}</th>`;
-    }).join('')}</tr>`;
-    vHead.innerHTML = staffRow + slotRow;
+      const blockLabels = [
+        '08:00 AM – 01:00 PM',
+        '02:00 PM – 07:00 PM',
+        '08:00 PM – 01:00 AM',
+        '02:00 AM – 07:00 AM'
+      ];
+      const blocks = [
+        SLOTS.slice(0, 6),
+        SLOTS.slice(6, 12),
+        SLOTS.slice(12, 18),
+        SLOTS.slice(18, 24)
+      ];
 
-    const rows = activeFields.map(f => ({ key: f.key, label: f.label }));
-    vBody.innerHTML = rows.map(r =>
-      `<tr><td class="param-col">${r.label}</td>${blockSlots.map(slot => {
-        const val = formatVitalValue(r.key, rec.vitals?.[slot]?.[r.key]);
-        return `<td class="locked-cell">${val || '—'}</td>`;
-      }).join('')}</tr>`
-    ).join('');
+      stack.innerHTML = blocks.map((blockSlots, bIdx) => {
+        const staffRow = `<tr><th class="sticky-col">STAFF ID / NAME</th>${blockSlots.map(s => {
+          const raw = String(rec.vitals?.[s]?.staff || '—').trim();
+          return `<th>${raw || '—'}</th>`;
+        }).join('')}</tr>`;
+
+        const slotRow = `<tr><th class="sticky-col">PARAMETER</th>${blockSlots.map(s => {
+          const idx = SLOTS.indexOf(s);
+          return `<th>${formatSlotAmPm(s)} ${getSlotStatusIcon(idx, rec.vLockedCount || 0)}</th>`;
+        }).join('')}</tr>`;
+
+        const bodyRows = activeFields.map(f =>
+          `<tr><td class="param-col">${f.label}</td>${blockSlots.map(slot => {
+            const val = formatVitalValue(f.key, rec.vitals?.[slot]?.[f.key]);
+            return `<td class="locked-cell">${val || '—'}</td>`;
+          }).join('')}</tr>`
+        ).join('');
+
+        return `
+          <div class="rep-block-card">
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin:0 0 6px 0">${blockLabels[bIdx]}</div>
+            <div class="table-wrap" style="max-height:none;margin-bottom:0">
+              <table class="chart-grid">
+                <thead>${staffRow}${slotRow}</thead>
+                <tbody>${bodyRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   const dBody = document.querySelector('#repDrugsTable tbody');

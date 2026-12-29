@@ -1773,28 +1773,28 @@ function createOrUpdatePatient() {
   saveFieldsForActivePatient();
 }
 
-    function switchTab(name, btn) {
- document.querySelectorAll('.tab-section').forEach(el => { el.classList.add('hidden'); el.style.display = 'none'; });
-const target = document.getElementById('tab-' + name);
-if (target) { target.classList.remove('hidden'); 
-              target.style.display = 'block'; }
+ function switchTab(name, btn) {
+  document.querySelectorAll('.tab-section').forEach(el => { el.classList.add('hidden'); el.style.display = 'none'; });
+  const target = document.getElementById('tab-' + name);
+  if (target) {
+    target.classList.remove('hidden');
+    target.style.display = 'block';
+  }
 
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
   const activeBtn = btn || document.getElementById('tabBtn-' + name);
   if (activeBtn) activeBtn.classList.add('active');
-      if (name === 'reports') {
+
   if (name === 'reports') {
-        try {
-          renderMonthCalendar(getActivePatient());
-        } catch (err) {
-          console.error('Report calendar error:', err);
-          if (typeof appMsg !== 'undefined' && appMsg) {
-            appMsg.textContent = 'Report calendar load error: ' + err.message;
-          }
-        }
+    try {
+      renderMonthCalendar(getActivePatient());
+    } catch (err) {
+      console.error('Report calendar error:', err);
+      if (typeof appMsg !== 'undefined' && appMsg) {
+        appMsg.textContent = 'Report calendar load error: ' + err.message;
       }
-}
-      
+    }
+  }
 }
 
     function login() {

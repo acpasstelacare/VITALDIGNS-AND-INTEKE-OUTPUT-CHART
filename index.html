@@ -1604,10 +1604,10 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
     const curVal = rawVal === '0' ? '' : String(rawVal);
 
     return `<div class="vf-card ${stateClass}">
-      <input id="${inputId}" type="text" value="${curVal}" ${isLocked || isPending ? 'disabled' : ''} placeholder="0 or -" oninput="updateIoDraftField('${activeSlot}','${side}','${f.key}',this.value)" />
-    
-      <div class="vf-actions">${actionHtml}</div>
-    </div>`;
+  <div class="vf-head"><label style="color:${color}">${prefix}: ${f.label}</label>${badgeHtml}</div>
+  <input id="${inputId}" type="text" value="${curVal}" ${isLocked || isPending ? 'disabled' : ''} placeholder="0 or -" oninput="updateIoDraftField('${activeSlot}','${side}','${f.key}',this.value)" />
+  <div class="vf-actions">${actionHtml}</div>
+</div>`;
   };
 
   document.getElementById('dynamicIoInputs').innerHTML =
@@ -2300,31 +2300,44 @@ function startSingleVitalFieldLock(slot, fieldKey) {
   syncUI();
 
   fieldLockTimers[timerKey] = setInterval(() => {
-    const curSt = getStore();
-    const curPt = curSt.patients[curSt.activePatientId];
-    const curRec = getDayRecord(curPt, activeDate, true);
-    const curRow = getVitalsSlotState(curRec, slot);
-    const until = curRow._pendingFields[fieldKey] || 0;
-    const remMs = until - Date.now();
+  const curSt = getStore();
+  const curPt = curSt.patients[curSt.activePatientId];
+  const curRec = getDayRecord(curPt, activeDate, true);
+  const curRow = getVitalsSlotState(curRec, slot);
+  const until = curRow._pendingFields[fieldKey] || 0;
+  const remMs = until - Date.now();
 
-    if (!until) {
-      clearInterval(fieldLockTimers[timerKey]);
-      delete fieldLockTimers[timerKey];
-      return;
+  if (!until) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+    return;
+  }
+  if (remMs <= 0) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+    delete curRow._pendingFields[fieldKey];
+    curRow._lockedFields[fieldKey] = true;
+    syncVitalsSlotCompletion(curPt, curRec, slot, idx);
+    saveStore(curSt);
+    syncUI();
+    appMsg.textContent = `${formatSlotAmPm(slot)} · ${label} Locked.`;
+  } else {
+    const remSec = Math.max(1, Math.ceil(remMs / 1000));
+    const activeSlotNow = SLOTS[Math.min(curRec.vLockedCount, SLOTS.length - 1)];
+    if (activeSlotNow === slot) {
+      const cardId = cfg?.type === 'bp_pair'
+        ? `vField_${fieldKey}_sys`
+        : (cfg?.type === 'checkbox' ? `vChoice_${fieldKey}` : `vField_${fieldKey}`);
+      const card = document.getElementById(cardId)?.closest('.vf-card');
+      if (card) {
+        const badge = card.querySelector('.vf-badge.pending');
+        if (badge) badge.textContent = `${remSec}s`;
+        const cancelBtn = card.querySelector('.vf-actions button');
+        if (cancelBtn) cancelBtn.textContent = `Cancel (${remSec}s)`;
+      }
     }
-    if (remMs <= 0) {
-      clearInterval(fieldLockTimers[timerKey]);
-      delete fieldLockTimers[timerKey];
-      delete curRow._pendingFields[fieldKey];
-      curRow._lockedFields[fieldKey] = true;
-      syncVitalsSlotCompletion(curPt, curRec, slot, idx);
-      saveStore(curSt);
-      syncUI();
-      appMsg.textContent = `${formatSlotAmPm(slot)} · ${label} Locked.`;
-    } else {
-      syncUI();
-    }
-  }, 1000);
+  }
+}, 1000);
 }
 function cancelSingleVitalField(slot, fieldKey) {
   const st = getStore();
@@ -2491,32 +2504,42 @@ function startSingleIoFieldLock(slot, side, fieldKey) {
   if (fieldLockTimers[timerKey]) clearInterval(fieldLockTimers[timerKey]);
 
   fieldLockTimers[timerKey] = setInterval(() => {
-    const curSt = getStore();
-    const curPt = curSt.patients[curSt.activePatientId];
-    const curRec = getDayRecord(curPt, activeDate, true);
-    const curD = getIoSlotState(curRec, slot);
-    const curPending = isIn ? curD._pendingIn : curD._pendingOut;
-    const curLocked = isIn ? curD._lockedIn : curD._lockedOut;
-    const until = curPending[fieldKey] || 0;
+  const curSt = getStore();
+  const curPt = curSt.patients[curSt.activePatientId];
+  const curRec = getDayRecord(curPt, activeDate, true);
+  const curD = getIoSlotState(curRec, slot);
+  const curPending = isIn ? curD._pendingIn : curD._pendingOut;
+  const curLocked = isIn ? curD._lockedIn : curD._lockedOut;
+  const until = curPending[fieldKey] || 0;
 
-    if (!until) {
-      clearInterval(fieldLockTimers[timerKey]);
-      delete fieldLockTimers[timerKey];
-      return;
+  if (!until) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+    return;
+  }
+  if (until - Date.now() <= 0) {
+    clearInterval(fieldLockTimers[timerKey]);
+    delete fieldLockTimers[timerKey];
+    delete curPending[fieldKey];
+    curLocked[fieldKey] = true;
+    syncIoSlotCompletion(curPt, curRec, slot, idx);
+    saveStore(curSt);
+    syncUI();
+    appMsg.textContent = `${formatSlotAmPm(slot)} · ${label} Locked.`;
+  } else {
+    const remSec = Math.max(1, Math.ceil((until - Date.now()) / 1000));
+    const activeSlotNow = SLOTS[Math.min(curRec.ioLockedCount, SLOTS.length - 1)];
+    if (activeSlotNow === slot) {
+      const card = document.getElementById(inputId)?.closest('.vf-card');
+      if (card) {
+        const badge = card.querySelector('.vf-badge.pending');
+        if (badge) badge.textContent = `${remSec}s`;
+        const cancelBtn = card.querySelector('.vf-actions button');
+        if (cancelBtn) cancelBtn.textContent = `Cancel (${remSec}s)`;
+      }
     }
-    if (until - Date.now() <= 0) {
-      clearInterval(fieldLockTimers[timerKey]);
-      delete fieldLockTimers[timerKey];
-      delete curPending[fieldKey];
-      curLocked[fieldKey] = true;
-      syncIoSlotCompletion(curPt, curRec, slot, idx);
-      saveStore(curSt);
-      syncUI();
-      appMsg.textContent = `${formatSlotAmPm(slot)} · ${label} Locked.`;
-    } else {
-      syncUI();
-    }
-  }, 1000);
+  }
+}, 1000);
 }
 
 function cancelSingleIoField(slot, side, fieldKey) {

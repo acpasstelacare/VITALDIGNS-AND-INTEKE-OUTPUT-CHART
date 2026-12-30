@@ -1369,7 +1369,42 @@ function syncNewDrugFormMode() {
       sel.disabled = false; lbl.textContent = `(Next Allowed: ${formatSlotAmPm(SLOTS[nextIdx])})`; return true;
     }
 const fieldLockTimers = {};
+const fieldDrafts = { vitals: {}, io: {} };
 
+function getDraftBucket(kind, slot) {
+  const ptId = getActivePatient()?.id || 'PT';
+  const dateIso = chartDate.value || todayIso;
+  const key = `${ptId}_${dateIso}_${slot}`;
+  fieldDrafts[kind][key] = fieldDrafts[kind][key] || {};
+  return fieldDrafts[kind][key];
+}
+
+function saveCurrentVitalsDraft(slot) {
+  const pt = getActivePatient();
+  const bag = getDraftBucket('vitals', slot);
+  getAllVitalFieldsForPatient(pt).filter(f => pt.fields.includes(f.key)).forEach(f => {
+    const cfg = VITAL_UNIT_CONFIG[f.key];
+    if (cfg?.type === 'bp_pair') {
+      bag[`${f.key}_sys`] = document.getElementById(`vField_${f.key}_sys`)?.value ?? '';
+      bag[`${f.key}_dia`] = document.getElementById(`vField_${f.key}_dia`)?.value ?? '';
+    } else if (cfg?.type === 'checkbox') {
+      bag[`${f.key}_choice`] = document.getElementById(`vChoice_${f.key}`)?.value ?? '';
+    } else {
+      bag[f.key] = document.getElementById(`vField_${f.key}`)?.value ?? '';
+    }
+  });
+}
+
+function saveCurrentIoDraft(slot) {
+  const pt = getActivePatient();
+  const bag = getDraftBucket('io', slot);
+  (pt.ioInFields || DEFAULT_IO_IN).forEach(f => {
+    bag[`in_${f.key}`] = document.getElementById(`ioIn_${f.key}`)?.value ?? '';
+  });
+  (pt.ioOutFields || DEFAULT_IO_OUT).forEach(f => {
+    bag[`out_${f.key}`] = document.getElementById(`ioOut_${f.key}`)?.value ?? '';
+  });
+}
 function getVitalsSlotState(rec, slot) {
   rec.vitals = rec.vitals || {};
   const row = rec.vitals[slot] || {};

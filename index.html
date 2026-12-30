@@ -1819,6 +1819,7 @@ function renderSelectedDayReport(pt) {
       dBody.innerHTML = htmlParts.join('');
     }
   }
+  renderLinesDays(pt, dateKey);
   setText('repMorning', rec.notes?.morning || '—');
   setText('repEvening', rec.notes?.evening || '—');
   setText('repNight', rec.notes?.night || '—');
@@ -1959,6 +1960,7 @@ const lc = pt.linesConfig || {};
 
   handoverTable.querySelector('tbody').innerHTML = (rec.handovers || []).map(r => `<tr><td>${r.time}</td><td>${r.shift}</td><td>${r.from}</td><td>${r.to}</td><td>${r.remark}</td></tr>`).join('');
   renderDrugsTable(rec);
+     renderLinesDays(pt, activeDate);
   renderMonthCalendar(pt);
 
   const isRel = session?.role === 'Relative';
@@ -2764,6 +2766,7 @@ function completeDrugEndTime(rowIndex) {
   saveStore(st);
   startDrugLockCycle(rowIndex, false);
 }
+    
 function renderDrugsTable(rec) {
   const tbody = document.querySelector('#drugsTable tbody');
   const rows = rec.drugs || [];
@@ -2771,6 +2774,7 @@ function renderDrugsTable(rec) {
     tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No drugs logged.</td></tr>`;
     return;
   }
+  
 
   const groupsMap = new Map();
   rows.forEach((r, origIdx) => {
@@ -2856,6 +2860,41 @@ function renderDrugsTable(rec) {
   });
 
   tbody.innerHTML = htmlParts.join('');
+}
+    function computeLineDayLabel(startIso, targetIso) {
+  if (!startIso) return '-';
+  const base = targetIso || todayIso;
+  const s = new Date(startIso + 'T00:00:00');
+  const t = new Date(base + 'T00:00:00');
+  if (Number.isNaN(s.getTime()) || Number.isNaN(t.getTime())) return '-';
+  const diffDays = Math.floor((t - s) / 86400000) + 1;
+  return diffDays < 1 ? 'Not started' : `Day ${diffDays}`;
+}
+
+function renderLinesDays(pt, targetDate) {
+  const lc = pt?.linesConfig || {};
+  const rows = [
+    { label: 'IV Cannula / CVP', date: lc.ivCannulaCvpDate },
+    { label: 'R.T. / P.E.G.', date: lc.rtPegDate },
+    { label: 'E.T. / T.T.', date: lc.etTtDate },
+    { label: 'Catheter', date: lc.catheterDate },
+    { label: lc.other1Name ? `Other 1 (${lc.other1Name})` : 'Other 1', date: lc.other1Date },
+    { label: lc.other2Name ? `Other 2 (${lc.other2Name})` : 'Other 2', date: lc.other2Date },
+    { label: lc.other3Name ? `Other 3 (${lc.other3Name})` : 'Other 3', date: lc.other3Date }
+  ].filter(r => r.date || (r.label && !r.label.startsWith('Other ')));
+
+  const html = rows.length
+    ? rows.map(r => `<tr><td>${r.label}</td><td>${r.date || '-'}</td><td><strong>${computeLineDayLabel(r.date, targetDate)}</strong></td></tr>`).join('')
+    : '<tr><td colspan="3" class="empty-msg">No lines/devices start dates set.</td></tr>';
+
+  const drugsBody = document.querySelector('#linesDaysTableDrugs tbody');
+  if (drugsBody) drugsBody.innerHTML = html;
+
+  const repBody = document.querySelector('#repLinesDaysTable tbody');
+  if (repBody) repBody.innerHTML = html;
+
+  const badge = document.getElementById('linesDaysDateBadge');
+  if (badge) badge.textContent = targetDate || '-';
 }
     function updateDrugRemark(rowIndex, val) {
   const st = getStore();

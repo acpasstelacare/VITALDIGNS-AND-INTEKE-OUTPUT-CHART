@@ -383,6 +383,13 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 #repIoSection .totals .box:nth-child(3) strong {
   color: #0f172a;
 }
+    .patient-info-card {
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
     .notes-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .note-box { border: 1px solid var(--grid); border-radius: 6px; padding: 8px; background: #f8fafc; }
     .note-box h4 { margin: 0 0 4px 0; font-size: 12px; color: var(--primary); }
@@ -560,19 +567,23 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 
       <!-- TAB 0: PATIENT CREATION -->
       <div id="tab-patients" class="tab-section">
-        <div class="card entry-card">
-          <h3>નવો પેશન્ટ બનાવો અને Vitals / IN / OUT Fields પસંદ કરો</h3>
-          <div class="grid">
-            <div><label>Patient ID</label><input id="newPtId" placeholder="PT-103" /></div>
-            <div><label>Patient Name</label><input id="newPtName" placeholder="Rameshbhai Patel" /></div>
-            <div><label>Age / Sex</label><input id="newPtAgeSex" placeholder="62 / M" /></div>
-            <div><label>Service Start Date</label><input id="newPtStartDate" type="date" /></div>
-            <div><label>Consultant</label><input id="newPtDoc" placeholder="Dr. Shah" /></div>
-            <div><label>Diagnosis</label><input id="newPtDiag" placeholder="COPD" /></div>
-          </div>
-<div class="row-actions">
-            <button type="button" class="edit-btn" onclick="savePatientOnly()">Save Patient</button>
-          </div>
+       <div class="card entry-card patient-info-card" id="patientDetailsBox">
+        <h3>નવો પેશન્ટ બનાવો અને Vitals / IN / OUT Fields પસંદ કરો</h3>
+        <div class="grid">
+          <div><label>Patient ID</label><input id="newPtId" placeholder="PT-103" /></div>
+          <div><label>Patient Name</label><input id="newPtName" placeholder="Rameshbhai Patel" /></div>
+          <div><label>Age / Sex</label><input id="newPtAgeSex" placeholder="62 / M" /></div>
+          <div><label>Service Start Date</label><input id="newPtStartDate" type="date" /></div>
+          <div><label>Consultant</label><input id="newPtDoc" placeholder="Dr. Shah" /></div>
+          <div><label>Diagnosis</label><input id="newPtDiag" placeholder="COPD" /></div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="edit-btn" onclick="savePatientOnly()">Save Patient</button>
+        </div>
+      </div>
+
+      <div class="card entry-card" id="patientChartConfigBox">
+
           <div style="margin-top:10px">
             <label style="font-size:13px;color:#0f4c81">1. Vitals &amp; Ventilator Chart માં કયા Fields રાખવા છે? (જે Tick કરો તે જ generate થશે, Untick નહીં થાય)</label>
             <div id="fieldCheckboxes" class="check-grid"></div>

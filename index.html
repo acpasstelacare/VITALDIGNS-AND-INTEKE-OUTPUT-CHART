@@ -909,6 +909,21 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 
     <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Drugs &amp; Lines</h4>
     <div class="table-wrap" style="max-height:180px;margin-bottom:12px">
+      <div style="margin-top:10px">
+        <h4 style="margin:10px 0 6px 0;font-size:13px;color:var(--primary)">Lines / Devices — Day's of</h4>
+        <div class="table-wrap" style="max-height:220px">
+          <table class="data-table" id="repLinesDaysTable">
+            <thead>
+              <tr>
+                <th>Line / Device</th>
+                <th>Start Date</th>
+                <th>Day's of</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
       <table class="data-table" id="repDrugsTable">
         <thead>
           <tr><th>#</th><th>Day</th><th>Drug</th><th>Route</th><th>Start</th><th>End</th><th>Remark</th><th>Status</th></tr>
@@ -1756,6 +1771,7 @@ function renderSelectedDayReport(pt) {
       </tr>`;
     }).join('');
   }
+  
 
   const dBody = document.querySelector('#repDrugsTable tbody');
   if (dBody) {

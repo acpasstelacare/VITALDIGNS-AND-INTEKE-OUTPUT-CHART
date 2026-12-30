@@ -542,7 +542,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
     <section id="appCard" class="hidden">
       <div class="card">
         <div class="grid">
-        <div><label style="white-space:nowrap;">Patient Name</label><select id="activePatientSelect" onchange="switchActivePatient(this.value)"></select></div>[cite: 23]
+        <div style="display:flex;flex-direction:column;min-width:0;"><label style="white-space:nowrap;margin-bottom:4px;">Patient Name</label><select id="activePatientSelect" onchange="switchActivePatient(this.value)" style="width:100%;height:38px;box-sizing:border-box;"></select></div>
           <div><label>Patient Name</label><input id="patientName" readonly /></div>
           <div><label>Age / Sex</label><input id="patientAgeSex" readonly /></div>
           <div><label>Date</label><input id="chartDate" type="date" onchange="onChartDateChange(this.value)" /></div>

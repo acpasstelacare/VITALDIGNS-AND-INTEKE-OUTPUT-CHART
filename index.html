@@ -2855,7 +2855,9 @@ function openMyLiveQr() {
     showStaffInfo('Demo mode માં live QR બનશે નહીં; સાચા login થી પ્રયાસ કરો.');
     return;
   }
-  document.getElementById('myQrModal')?.classList.remove('hidden');
+ const myQrModal = document.getElementById('myQrModal');
+if (myQrModal && myQrModal.parentElement !== document.body) document.body.appendChild(myQrModal);
+myQrModal?.classList.remove('hidden');
   refreshMyLiveQr();
   clearInterval(myQrInterval);
   myQrInterval = setInterval(updateMyQrCountdown, 500);

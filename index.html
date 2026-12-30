@@ -1519,7 +1519,27 @@ function syncVitalsSlotCompletion(pt, rec, slot, idx) {
         <div class="vf-actions">${actionHtml}</div>
       </div>`;
     }).join('');
-
+const vBag = getDraftBucket('vitals', activeSlot);
+activeFields.forEach(f => {
+  if (vRow._lockedFields[f.key] || (vRow._pendingFields[f.key] || 0) > Date.now()) return;
+  const cfg = VITAL_UNIT_CONFIG[f.key];
+  if (cfg?.type === 'bp_pair') {
+    const sysEl = document.getElementById(`vField_${f.key}_sys`);
+    const diaEl = document.getElementById(`vField_${f.key}_dia`);
+    if (sysEl && vBag[`${f.key}_sys`] !== undefined) sysEl.value = vBag[`${f.key}_sys`];
+    if (diaEl && vBag[`${f.key}_dia`] !== undefined) diaEl.value = vBag[`${f.key}_dia`];
+  } else if (cfg?.type === 'checkbox') {
+    const choice = vBag[`${f.key}_choice`];
+    if (choice) {
+      const hid = document.getElementById(`vChoice_${f.key}`);
+      if (hid) hid.value = '';
+      setVitalChoice(f.key, choice);
+    }
+  } else {
+    const el = document.getElementById(`vField_${f.key}`);
+    if (el && vBag[f.key] !== undefined) el.value = vBag[f.key];
+  }
+});
       const blockSlots = TIME_BLOCKS[activeVitalsBlock] || TIME_BLOCKS[0];
       const visibleSlots = blockSlots.filter(slot => {
         const idx = SLOTS.indexOf(slot);
@@ -1595,7 +1615,17 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
         `</div>` +
       `</div>` +
     `</div>`;
-  
+  const ioBag = getDraftBucket('io', activeSlot);
+inFields.forEach(f => {
+  if (d._lockedIn[f.key] || (d._pendingIn[f.key] || 0) > Date.now()) return;
+  const el = document.getElementById(`ioIn_${f.key}`);
+  if (el && ioBag[`in_${f.key}`] !== undefined) el.value = ioBag[`in_${f.key}`];
+});
+outFields.forEach(f => {
+  if (d._lockedOut[f.key] || (d._pendingOut[f.key] || 0) > Date.now()) return;
+  const el = document.getElementById(`ioOut_${f.key}`);
+  if (el && ioBag[`out_${f.key}`] !== undefined) el.value = ioBag[`out_${f.key}`];
+});
       document.getElementById('ioGridHead').innerHTML = `<tr>
         <th rowspan="2" class="sticky-col">TIME</th>
         <th colspan="${inFields.length + 1}" class="th-in">INTAKE (ml)</th>
@@ -2254,6 +2284,8 @@ function startSingleVitalFieldLock(slot, fieldKey) {
   row.staff = formatStaffLabel(session?.userId, session?.userName);
   row._pendingFields[fieldKey] = Date.now() + 20000;
   delete row._lockedFields[fieldKey];
+  saveCurrentVitalsDraft(slot);
+
   saveStore(st);
   syncUI();
 
@@ -2401,6 +2433,7 @@ function applyQuickVitals() {
         _pendingFields: {}
       };
       curRec.vLockedCount = idx + 1;
+      delete fieldDrafts.vitals[`${curPt.id}_${activeDate}_${slot}`];
       activeVitalsBlock = Math.min(3, Math.floor(idx / 6));
       document.querySelectorAll('#vitalsBlockTabs button').forEach((b, i) => b.classList.toggle('active', i === activeVitalsBlock));
       saveStore(curSt);
@@ -2440,6 +2473,7 @@ function startSingleIoFieldLock(slot, side, fieldKey) {
   valsMap[fieldKey] = numVal;
   pendingMap[fieldKey] = Date.now() + 20000;
   delete lockedMap[fieldKey];
+  saveCurrentIoDraft(slot);
   saveStore(st);
   syncUI();
 
@@ -2563,6 +2597,7 @@ function applyQuickIO() {
 
       curRec.io[slot] = { inVals, outVals };
       curRec.ioLockedCount = idx + 1;
+      delete fieldDrafts.io[`${curPt.id}_${activeDate}_${slot}`];
       saveStore(curSt);
       syncUI();
       if (btn) btn.textContent = 'Submit I/O (Lock Hour)';

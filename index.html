@@ -839,16 +839,15 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       </div>
 
       <div class="grid-notes" style="margin-top:10px">
-        <div><label>To Nurse ID</label><input id="handoverTo" placeholder="NUR-102" /></div>
-        <div>
-  <label>To Nurse ID</label>
-  <div style="display:flex;gap:6px;align-items:center;">
-    <input id="handoverTo" placeholder="NUR-102" style="flex:1;min-width:0;" />
-    <button type="button" class="secondary mini-btn" onclick="openNurseQrScanner()">Scan QR</button>
+  <div>
+    <label>To Nurse ID</label>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input id="handoverTo" placeholder="NUR-102" style="flex:1;min-width:0;" />
+      <button type="button" class="secondary mini-btn" onclick="openNurseQrScanner()">Scan QR</button>
+    </div>
   </div>
-</div>
-        <div><label>Handover Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
-      </div>
+  <div><label>Handover Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
+</div>          
           <div class="row-actions">
             <button class="edit-btn" onclick="saveNotesEntry()">Save Notes</button>
             <button class="warn edit-btn" onclick="submitHandover()">Give Handover</button>

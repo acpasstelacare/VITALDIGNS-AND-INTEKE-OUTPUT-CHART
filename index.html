@@ -1405,6 +1405,15 @@ function saveCurrentIoDraft(slot) {
     bag[`out_${f.key}`] = document.getElementById(`ioOut_${f.key}`)?.value ?? '';
   });
 }
+    function updateVitalsDraftField(slot, key, value) {
+  const bag = getDraftBucket('vitals', slot);
+  bag[key] = value;
+}
+
+function updateIoDraftField(slot, side, key, value) {
+  const bag = getDraftBucket('io', slot);
+  bag[`${side}_${key}`] = value;
+}
 function getVitalsSlotState(rec, slot) {
   rec.vitals = rec.vitals || {};
   const row = rec.vitals[slot] || {};
@@ -1486,9 +1495,8 @@ function syncVitalsSlotCompletion(pt, rec, slot, idx) {
         return `<div class="vf-card ${stateClass}">
           <div class="vf-head"><label>${f.label} (MAX / MIN)</label>${badgeHtml}</div>
           <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center">
-            <input id="vField_${f.key}_sys" type="text" value="${curSys}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${cfg.sysPlaceholder}" />
-            <span style="font-weight:700">/</span>
-            <input id="vField_${f.key}_dia" type="text" value="${curDia}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${cfg.diaPlaceholder}" />
+           <input id="vField_${f.key}_sys" type="text" value="${curSys}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${cfg.sysPlaceholder}" oninput="updateVitalsDraftField('${activeSlot}','${f.key}_sys',this.value)" />
+           <input id="vField_${f.key}_dia" type="text" value="${curDia}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${cfg.diaPlaceholder}" oninput="updateVitalsDraftField('${activeSlot}','${f.key}_dia',this.value)" />
           </div>
           <div class="vf-actions">${actionHtml}</div>
         </div>`;
@@ -1515,19 +1523,20 @@ function syncVitalsSlotCompletion(pt, rec, slot, idx) {
       const cleanExisting = rawExisting === '—' ? '-' : rawExisting.replace(new RegExp(`\\s*${cfg?.unit || ''}$`, 'i'), '').trim();
       return `<div class="vf-card ${stateClass}">
         <div class="vf-head"><label>${f.label}${suffix}</label>${badgeHtml}</div>
-        <input id="vField_${f.key}" value="${cleanExisting}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${f.placeholder}" />
+        <input id="vField_${f.key}" value="${cleanExisting}" ${isLocked || isPending ? 'disabled' : ''} placeholder="${f.placeholder}" oninput="updateVitalsDraftField('${activeSlot}','${f.key}',this.value)" />
         <div class="vf-actions">${actionHtml}</div>
       </div>`;
     }).join('');
 const vBag = getDraftBucket('vitals', activeSlot);
+const activeId = document.activeElement?.id;
 activeFields.forEach(f => {
   if (vRow._lockedFields[f.key] || (vRow._pendingFields[f.key] || 0) > Date.now()) return;
   const cfg = VITAL_UNIT_CONFIG[f.key];
   if (cfg?.type === 'bp_pair') {
     const sysEl = document.getElementById(`vField_${f.key}_sys`);
     const diaEl = document.getElementById(`vField_${f.key}_dia`);
-    if (sysEl && vBag[`${f.key}_sys`] !== undefined) sysEl.value = vBag[`${f.key}_sys`];
-    if (diaEl && vBag[`${f.key}_dia`] !== undefined) diaEl.value = vBag[`${f.key}_dia`];
+    if (sysEl && sysEl.id !== activeId && vBag[`${f.key}_sys`] !== undefined) sysEl.value = vBag[`${f.key}_sys`];
+    if (diaEl && diaEl.id !== activeId && vBag[`${f.key}_dia`] !== undefined) diaEl.value = vBag[`${f.key}_dia`];
   } else if (cfg?.type === 'checkbox') {
     const choice = vBag[`${f.key}_choice`];
     if (choice) {
@@ -1537,7 +1546,7 @@ activeFields.forEach(f => {
     }
   } else {
     const el = document.getElementById(`vField_${f.key}`);
-    if (el && vBag[f.key] !== undefined) el.value = vBag[f.key];
+    if (el && el.id !== activeId && vBag[f.key] !== undefined) el.value = vBag[f.key];
   }
 });
       const blockSlots = TIME_BLOCKS[activeVitalsBlock] || TIME_BLOCKS[0];
@@ -1595,8 +1604,8 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
     const curVal = rawVal === '0' ? '' : String(rawVal);
 
     return `<div class="vf-card ${stateClass}">
-      <div class="vf-head"><label style="color:${color}">${prefix}: ${f.label}</label>${badgeHtml}</div>
-      <input id="${inputId}" type="text" value="${curVal}" ${isLocked || isPending ? 'disabled' : ''} placeholder="0 or -" />
+      <input id="${inputId}" type="text" value="${curVal}" ${isLocked || isPending ? 'disabled' : ''} placeholder="0 or -" oninput="updateIoDraftField('${activeSlot}','${side}','${f.key}',this.value)" />
+    
       <div class="vf-actions">${actionHtml}</div>
     </div>`;
   };
@@ -1616,15 +1625,16 @@ const staffHeadHtml = `<tr><th class="sticky-col">STAFF ID / NAME</th>${visibleS
       `</div>` +
     `</div>`;
   const ioBag = getDraftBucket('io', activeSlot);
+const activeId = document.activeElement?.id;
 inFields.forEach(f => {
   if (d._lockedIn[f.key] || (d._pendingIn[f.key] || 0) > Date.now()) return;
   const el = document.getElementById(`ioIn_${f.key}`);
-  if (el && ioBag[`in_${f.key}`] !== undefined) el.value = ioBag[`in_${f.key}`];
+  if (el && el.id !== activeId && ioBag[`in_${f.key}`] !== undefined) el.value = ioBag[`in_${f.key}`];
 });
 outFields.forEach(f => {
   if (d._lockedOut[f.key] || (d._pendingOut[f.key] || 0) > Date.now()) return;
   const el = document.getElementById(`ioOut_${f.key}`);
-  if (el && ioBag[`out_${f.key}`] !== undefined) el.value = ioBag[`out_${f.key}`];
+  if (el && el.id !== activeId && ioBag[`out_${f.key}`] !== undefined) el.value = ioBag[`out_${f.key}`];
 });
       document.getElementById('ioGridHead').innerHTML = `<tr>
         <th rowspan="2" class="sticky-col">TIME</th>

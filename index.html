@@ -1819,7 +1819,7 @@ function renderSelectedDayReport(pt) {
       dBody.innerHTML = htmlParts.join('');
     }
   }
-  renderLinesDays(pt, dateKey);
+  renderLinesDays(pt, selectedReportDate || chartDate?.value || todayIso);
   setText('repMorning', rec.notes?.morning || '—');
   setText('repEvening', rec.notes?.evening || '—');
   setText('repNight', rec.notes?.night || '—');
@@ -2881,11 +2881,11 @@ function renderLinesDays(pt, targetDate) {
     { label: lc.other1Name ? `Other 1 (${lc.other1Name})` : 'Other 1', date: lc.other1Date },
     { label: lc.other2Name ? `Other 2 (${lc.other2Name})` : 'Other 2', date: lc.other2Date },
     { label: lc.other3Name ? `Other 3 (${lc.other3Name})` : 'Other 3', date: lc.other3Date }
-  ].filter(r => r.date || (r.label && !r.label.startsWith('Other ')));
+  ].filter(r => Boolean(String(r.date || '').trim()));
 
   const html = rows.length
-    ? rows.map(r => `<tr><td>${r.label}</td><td>${r.date || '-'}</td><td><strong>${computeLineDayLabel(r.date, targetDate)}</strong></td></tr>`).join('')
-    : '<tr><td colspan="3" class="empty-msg">No lines/devices start dates set.</td></tr>';
+    ? rows.map(r => `<tr><td>${r.label}</td><td><strong>${computeLineDayLabel(r.date, targetDate)}</strong></td></tr>`).join('')
+    : '<tr><td colspan="2" class="empty-msg">No active lines/devices.</td></tr>';
 
   const drugsBody = document.querySelector('#linesDaysTableDrugs tbody');
   if (drugsBody) drugsBody.innerHTML = html;

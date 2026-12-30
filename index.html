@@ -2802,6 +2802,70 @@ function closeNurseQrScanner() {
   if (video) video.srcObject = null;
   document.getElementById('qrScanModal')?.classList.add('hidden');
 }
+    let myQrInterval = null, myQrExpiry = 0;
+
+function buildLiveQrPayload() {
+  const uid = (typeof session !== 'undefined' && session.userId) ? session.userId : 'NUR-101';
+  const exp = Date.now() + 5 * 60 * 1000;
+  const nonce = Math.random().toString(36).slice(2, 7).toUpperCase();
+  return { raw: `PCQR|${uid}|${exp}|${nonce}`, uid, exp };
+}
+
+function drawMyQrCanvas(text) {
+  const canvas = document.getElementById('myQrCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('HANDOVER QR', canvas.width / 2, 34);
+  ctx.fillRect(36, 52, canvas.width - 72, 112);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '11px monospace';
+  const parts = text.split('|');
+  ctx.fillText(parts[1] || text, canvas.width / 2, 98);
+  ctx.fillText(parts[3] || '', canvas.width / 2, 126);
+  ctx.fillStyle = '#334155';
+  ctx.fillText(text, canvas.width / 2, 194);
+}
+
+function updateMyQrCountdown() {
+  const remMs = Math.max(0, myQrExpiry - Date.now());
+  const totalSec = Math.ceil(remMs / 1000);
+  const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  const el = document.getElementById('myQrTimer');
+  if (el) el.textContent = `${mm}:${ss}`;
+  if (remMs <= 0) refreshMyLiveQr();
+}
+
+function refreshMyLiveQr() {
+  const payload = buildLiveQrPayload();
+  myQrExpiry = payload.exp;
+  drawMyQrCanvas(payload.raw);
+  const meta = document.getElementById('myQrMeta');
+  if (meta) meta.textContent = `ID: ${payload.uid} · 5 min validity`;
+  updateMyQrCountdown();
+}
+
+function openMyLiveQr() {
+  if (typeof session !== 'undefined' && session.isDemo) {
+    showStaffInfo('Demo mode માં live QR બનશે નહીં; સાચા login થી પ્રયાસ કરો.');
+    return;
+  }
+  document.getElementById('myQrModal')?.classList.remove('hidden');
+  refreshMyLiveQr();
+  clearInterval(myQrInterval);
+  myQrInterval = setInterval(updateMyQrCountdown, 500);
+}
+
+function closeMyLiveQr() {
+  clearInterval(myQrInterval);
+  myQrInterval = null;
+  document.getElementById('myQrModal')?.classList.add('hidden');
+}
     let staffToastTimer = null;
 function showStaffInfo(text) {
   if (!text || text === '—') return;

@@ -2029,7 +2029,18 @@ function saveFieldsForActivePatient() {
   pt.ioOutFields = [...draftIoOut];
   pt.prescribedDrugs = [...draftPrescribedDrugs];
   pt.customRoutes = [...draftCustomRoutes];
-
+pt.linesConfig = {
+    ivCannulaCvpDate: document.getElementById('lineIvStartDate')?.value || '',
+    rtPegDate: document.getElementById('lineRtStartDate')?.value || '',
+    etTtDate: document.getElementById('lineEtStartDate')?.value || '',
+    catheterDate: document.getElementById('lineCathStartDate')?.value || '',
+    other1Name: (document.getElementById('lineOther1Name')?.value || '').trim(),
+    other1Date: document.getElementById('lineOther1Date')?.value || '',
+    other2Name: (document.getElementById('lineOther2Name')?.value || '').trim(),
+    other2Date: document.getElementById('lineOther2Date')?.value || '',
+    other3Name: (document.getElementById('lineOther3Name')?.value || '').trim(),
+    other3Date: document.getElementById('lineOther3Date')?.value || ''
+  };
   saveStore(st);
   syncUI();
   appMsg.textContent = `${id} (${pt.name}) ના Fields / Drugs / Routes save થયા.`;

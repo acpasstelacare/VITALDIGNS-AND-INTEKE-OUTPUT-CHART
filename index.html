@@ -761,6 +761,24 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 
       <!-- TAB 3: DRUGS -->
      <div id="tab-drugs" class="tab-section hidden">
+       <div class="card entry-card" id="linesDaysCardDrugs">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3 style="margin:0">Lines / Devices — Day's of</h3>
+          <span class="day-badge" id="linesDaysDateBadge">—</span>
+        </div>
+        <div class="table-wrap" style="margin-top:8px">
+          <table class="data-table" id="linesDaysTableDrugs">
+            <thead>
+              <tr>
+                <th>Line / Device</th>
+                <th>Start Date</th>
+                <th>Day's of</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
         <div class="card entry-card">
           <h3><span>Drugs &amp; Lines Entry</span><span id="drugsDayBadge" class="day-badge">Day 1</span></h3>
           <div class="grid" style="grid-template-columns: 2fr 1fr 1fr 1fr 2fr;">

@@ -650,6 +650,21 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
             </div>
             <div id="draftDrugChips" class="chip-row"></div>
           </div>
+        <div class="custom-io-box" id="linesConfigBox" style="margin-top:10px">
+        <label style="font-size:13px;color:#0f4c81">Lines / Devices — Start Dates (Day's of)</label>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:6px">
+          <div><label>IV Cannula / CVP</label><input id="lineIvStartDate" type="date" /></div>
+          <div><label>R.T. / P.E.G.</label><input id="lineRtStartDate" type="date" /></div>
+          <div><label>E.T. / T.T.</label><input id="lineEtStartDate" type="date" /></div>
+          <div><label>Catheter</label><input id="lineCathStartDate" type="date" /></div>
+          <div><label>Other 1 (Name)</label><input id="lineOther1Name" placeholder="e.g. PICC / Drain" /></div>
+          <div><label>Other 1 Start Date</label><input id="lineOther1Date" type="date" /></div>
+          <div><label>Other 2 (Name)</label><input id="lineOther2Name" placeholder="Optional" /></div>
+          <div><label>Other 2 Start Date</label><input id="lineOther2Date" type="date" /></div>
+          <div><label>Other 3 (Name)</label><input id="lineOther3Name" placeholder="Optional" /></div>
+          <div><label>Other 3 Start Date</label><input id="lineOther3Date" type="date" /></div>
+        </div>
+      </div>
           <div class="custom-io-box">
         <label style="font-size:13px;color:#0f4c81">4. Custom Routes (Default 23 routes ઉપરાંત વધારાના routes)</label>
         <div class="grid" style="grid-template-columns: 160px 2fr auto;">

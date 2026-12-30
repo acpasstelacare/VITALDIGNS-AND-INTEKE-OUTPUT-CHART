@@ -2883,15 +2883,25 @@ function renderLinesDays(pt, targetDate) {
     { label: lc.other3Name ? `Other 3 (${lc.other3Name})` : 'Other 3', date: lc.other3Date }
   ].filter(r => Boolean(String(r.date || '').trim()));
 
-  const html = rows.length
-    ? rows.map(r => `<tr><td>${r.label}</td><td><strong>${computeLineDayLabel(r.date, targetDate)}</strong></td></tr>`).join('')
-    : '<tr><td colspan="2" class="empty-msg">No active lines/devices.</td></tr>';
+  const renderIntoTable = (selector) => {
+    const table = document.querySelector(selector);
+    if (!table) return;
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    if (!thead || !tbody) return;
 
-  const drugsBody = document.querySelector('#linesDaysTableDrugs tbody');
-  if (drugsBody) drugsBody.innerHTML = html;
+    if (!rows.length) {
+      thead.innerHTML = '';
+      tbody.innerHTML = '<tr><td class="empty-msg">No active lines/devices.</td></tr>';
+      return;
+    }
 
-  const repBody = document.querySelector('#repLinesDaysTable tbody');
-  if (repBody) repBody.innerHTML = html;
+    thead.innerHTML = `<tr>${rows.map(r => `<th>${r.label}</th>`).join('')}</tr>`;
+    tbody.innerHTML = `<tr>${rows.map(r => `<td><strong>${computeLineDayLabel(r.date, targetDate)}</strong></td>`).join('')}</tr>`;
+  };
+
+  renderIntoTable('#linesDaysTableDrugs');
+  renderIntoTable('#repLinesDaysTable');
 
   const badge = document.getElementById('linesDaysDateBadge');
   if (badge) badge.textContent = targetDate || '-';

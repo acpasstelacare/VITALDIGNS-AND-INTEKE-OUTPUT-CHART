@@ -840,6 +840,13 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
 
       <div class="grid-notes" style="margin-top:10px">
         <div><label>To Nurse ID</label><input id="handoverTo" placeholder="NUR-102" /></div>
+        <div>
+  <label>To Nurse ID</label>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <input id="handoverTo" placeholder="NUR-102" style="flex:1;min-width:0;" />
+    <button type="button" class="secondary mini-btn" onclick="openNurseQrScanner()">Scan QR</button>
+  </div>
+</div>
         <div><label>Handover Remark</label><input id="handoverRemark" placeholder="Handover given." /></div>
       </div>
           <div class="row-actions">
@@ -2730,6 +2737,71 @@ const endTime = isPeriod ? (document.getElementById('drugEndTime')?.value || '')
       rec.handovers.unshift({ time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), shift: session.shift, from: formatStaffLabel(session.userId, session.userName), to: handoverTo.value.trim() || '—', remark: handoverRemark.value.trim() || '—' });
       saveStore(st); syncUI();
     }
+    let qrStream = null, qrLoopId = null, qrDetector = null;
+
+function parseNurseQrText(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return '';
+  try {
+    const obj = JSON.parse(txt);
+    if (obj.userId || obj.nurseId || obj.id) return String(obj.userId || obj.nurseId || obj.id).trim();
+  } catch (_) {}
+  if (txt.includes('|')) return txt.split('|')[0].trim();
+  return txt;
+}
+
+async function openNurseQrScanner() {
+  const modal = document.getElementById('qrScanModal');
+  const video = document.getElementById('qrVideo');
+  const statusEl = document.getElementById('qrScanStatus');
+  if (!modal || !video) return;
+  modal.classList.remove('hidden');
+  statusEl.textContent = 'Camera permission ચકાસી રહ્યા છીએ...';
+
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = qrStream;
+    await video.play();
+    qrDetector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    statusEl.textContent = 'Nurse ID QR code camera સામે રાખો...';
+
+    const tick = async () => {
+      if (!qrStream) return;
+      try {
+        if (qrDetector && video.readyState >= 2) {
+          const codes = await qrDetector.detect(video);
+          if (codes && codes.length) {
+            const nurseId = parseNurseQrText(codes[0].rawValue);
+            if (nurseId) {
+              const input = document.getElementById('handoverTo');
+              if (input) input.value = nurseId;
+              const autoSub = document.getElementById('qrAutoSubmit')?.checked;
+              closeNurseQrScanner();
+              showStaffInfo(`QR scanned: ${nurseId}`);
+              if (autoSub && typeof submitHandover === 'function') submitHandover();
+              return;
+            }
+          }
+        } else if (!qrDetector) {
+          statusEl.textContent = 'આ browser માં QR scanner માટે manual ID નાખો.';
+          return;
+        }
+      } catch (_) {}
+      qrLoopId = requestAnimationFrame(tick);
+    };
+    qrLoopId = requestAnimationFrame(tick);
+  } catch (err) {
+    statusEl.textContent = `Camera open નથી થયો (${err.message}). Manual ID લખી શકો છો.`;
+  }
+}
+
+function closeNurseQrScanner() {
+  if (qrLoopId) { cancelAnimationFrame(qrLoopId); qrLoopId = null; }
+  if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+  const video = document.getElementById('qrVideo');
+  if (video) video.srcObject = null;
+  document.getElementById('qrScanModal')?.classList.add('hidden');
+}
     let staffToastTimer = null;
 function showStaffInfo(text) {
   if (!text || text === '—') return;
@@ -3129,5 +3201,19 @@ function setVitalChoice(fieldKey, choice) {
 }
     
   </script>
+  <div id="qrScanModal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;">
+    <div style="background:#fff;border-radius:10px;padding:14px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#0f4c81;">Scan Nurse QR Code</strong>
+        <button type="button" class="secondary mini-btn" onclick="closeNurseQrScanner()">Close</button>
+      </div>
+      <video id="qrVideo" playsinline autoplay muted style="width:100%;border-radius:8px;background:#000;max-height:280px;object-fit:cover;"></video>
+      <label class="toggle-row" style="margin:0;">
+        <input id="qrAutoSubmit" type="checkbox" />
+        <span>Scan પછી સીધું Give Handover submit કરો</span>
+      </label>
+      <div id="qrScanStatus" style="font-size:12px;color:#475569;">Camera શરૂ થઈ રહ્યો છે...</div>
+    </div>
+  </div>
 </body>
 </html>

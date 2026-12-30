@@ -496,6 +496,7 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       <span id="userBadge"></span>
       <button class="secondary mini-btn" onclick="resetDemoLocks()">Reset Locks</button>
       <button class="secondary mini-btn" onclick="window.print()">Print All</button>
+      <button class="secondary mini-btn" onclick="openMyLiveQr()">My QR</button>
       <button class="secondary mini-btn" onclick="logout()">Logout</button>
     </div>
   </header>
@@ -3212,6 +3213,18 @@ function setVitalChoice(fieldKey, choice) {
         <span>Scan પછી સીધું Give Handover submit કરો</span>
       </label>
       <div id="qrScanStatus" style="font-size:12px;color:#475569;">Camera શરૂ થઈ રહ્યો છે...</div>
+    </div>
+  </div>
+  <div id="myQrModal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10001;display:flex;align-items:center;justify-content:center;padding:12px;">
+    <div style="background:#fff;border-radius:10px;padding:14px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#0f4c81;">My Live Handover QR</strong>
+        <button type="button" class="secondary mini-btn" onclick="closeMyLiveQr()">Close</button>
+      </div>
+      <canvas id="myQrCanvas" width="220" height="220" style="border:1px solid #cbd5e1;border-radius:8px;"></canvas>
+      <div id="myQrTimer" style="font-size:18px;font-weight:700;color:#0f4c81;">05:00</div>
+      <div id="myQrMeta" style="font-size:12px;color:#475569;text-align:center;"></div>
+      <button type="button" class="secondary mini-btn" onclick="refreshMyLiveQr()">Refresh QR Now</button>
     </div>
   </div>
 </body>

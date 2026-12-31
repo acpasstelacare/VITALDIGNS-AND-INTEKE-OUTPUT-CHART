@@ -2444,21 +2444,21 @@ patientLockIds.forEach(id => {
 });
 
 if (isPatient) {
-  const reportBtn = document.getElementById('tabBtn-reports');
-  if (reportBtn) reportBtn.style.display = '';
-  switchTab('reports', reportBtn);
-  document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach(el => {
-    if (el.id === 'tabBtn-reports' || el.textContent.includes('Logout') || el.textContent.includes('Print')) return;
-    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.readOnly = true;
-    if (el.tagName === 'BUTTON' || el.tagName === 'SELECT') el.disabled = true;
-  });
-} else if (isNurse) {
+    const reportBtn = document.getElementById('tabBtn-reports');
+    if (reportBtn) reportBtn.style.display = '';
+    switchTab('reports', reportBtn);
+    document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach(el => {
+      if (el.id === 'tabBtn-reports' || el.textContent.includes('Logout') || el.textContent.includes('Print')) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.readOnly = true;
+      if (el.tagName === 'BUTTON' || el.tagName === 'SELECT') el.disabled = true;
+    });
+  } else if (isNurse) {
     switchTab('vitals', document.getElementById('tabBtn-vitals'));
-
-} catch (err) {
-    loginMsg.classList.remove('hidden');
-    loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);
   }
+} catch (err) {
+  loginMsg.classList.remove('hidden');
+  loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);
+}
 }
 
     function logout() { session = null; appCard.classList.add('hidden'); sessionBar.classList.add('hidden'); loginCard.classList.remove('hidden'); }

@@ -2387,25 +2387,35 @@ const stateData = await stateRes.json();
           }
         });
       } else if (session.role === 'PATIENT') {
-        const targetId = String(data.user.patientId || '').trim().toUpperCase();
-        if (targetId) allowedIds.add(targetId);
-      }
+  const targetId = String((data.user && data.user.patientId) || session.patientId || '').trim().toUpperCase();
+  if (targetId) allowedIds.add(targetId);
+}
 
-      if (session.role === 'ADMINISTRATOR') {
-        st.patients = sheetPatients;
-      } else {
-        const filtered = {};
-        allowedIds.forEach(pid => {
-          if (sheetPatients[pid]) filtered[pid] = sheetPatients[pid];
-        });
-        st.patients = filtered;
-      }
+if (session.role === 'ADMINISTRATOR') {
+  st.patients = sheetPatients;
+} else if (session.role === 'PATIENT') {
+  const filtered = {};
+  const targetId = Array.from(allowedIds)[0] || '';
+  if (targetId && sheetPatients[targetId]) {
+    filtered[targetId] = sheetPatients[targetId];
+  }
+  st.patients = filtered;
+  st.activePatientId = targetId;
+} else {
+  const filtered = {};
+  allowedIds.forEach(pid => {
+    if (sheetPatients[pid]) filtered[pid] = sheetPatients[pid];
+  });
+  st.patients = filtered;
+}
 
-      const ids = Object.keys(st.patients);
-      if (ids.length) st.activePatientId = ids[0];
-      saveStore(st);
-    }
-
+const ids = Object.keys(st.patients);
+if (ids.length) {
+  st.activePatientId = ids[0];
+} else if (session.role === 'PATIENT') {
+  st.activePatientId = '';
+}
+saveStore(st);
     loginMsg.classList.add('hidden');
     loginCard.classList.add('hidden');
     appCard.classList.remove('hidden');
@@ -2414,10 +2424,10 @@ const stateData = await stateRes.json();
 
     syncUI();
 
-    const isPatient = session.role === 'PATIENT';
-    const isNurse = session.role === 'NURSE';
-    document.getElementById('tabBtn-patients')?.classList.toggle('hidden', ! (session.role === 'ADMINISTRATOR'));
-  const activePt = (typeof getStore === 'function' && getStore().patients)
+   const isPatient = session.role === 'PATIENT';
+const isNurse = session.role === 'NURSE';
+document.getElementById('tabBtn-patients')?.classList.toggle('hidden', ! (session.role === 'ADMINISTRATOR'));
+const activePt = (typeof getStore === 'function' && getStore().patients)
   ? getStore().patients[activePatientSelect?.value]
   : null;
 const canEditActive = session.role === 'ADMINISTRATOR'
@@ -2425,13 +2435,26 @@ const canEditActive = session.role === 'ADMINISTRATOR'
   : (isNurse ? Boolean(activePt && activePt.canEdit !== false) : false);
 
 document.querySelectorAll('.edit-btn').forEach(b => { b.disabled = !canEditActive; });
-    if (activePatientSelect) activePatientSelect.disabled = isPatient;
+if (activePatientSelect) activePatientSelect.disabled = isPatient;
 
-    if (isPatient) {
-      switchTab('reports', document.getElementById('tabBtn-reports'));
-    } else if (isNurse) {
-      switchTab('vitals', document.getElementById('tabBtn-vitals'));
-    }
+const patientLockIds = ['tabBtn-patients', 'tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'];
+patientLockIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.style.display = isPatient ? 'none' : '';
+});
+
+if (isPatient) {
+  const reportBtn = document.getElementById('tabBtn-reports');
+  if (reportBtn) reportBtn.style.display = '';
+  switchTab('reports', reportBtn);
+  document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach(el => {
+    if (el.id === 'tabBtn-reports' || el.textContent.includes('Logout') || el.textContent.includes('Print')) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.readOnly = true;
+    if (el.tagName === 'BUTTON' || el.tagName === 'SELECT') el.disabled = true;
+  });
+} else if (isNurse) {
+  switchTab('vitals', document.getElementById('tabBtn-vitals'));
+}
   } catch (err) {
     loginMsg.classList.remove('hidden');
     loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);

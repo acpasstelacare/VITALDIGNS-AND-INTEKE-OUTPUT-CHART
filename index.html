@@ -507,12 +507,12 @@ table.chart-grid th.sticky-col, table.chart-grid td.param-col {
       <h3 style="font-size:17px">Staff / Doctor / Relative Login</h3>
       <div class="grid" style="grid-template-columns:1fr">
         <div class="toggle-row">
-          <input id="demoMode" type="checkbox" checked onchange="toggleApiInput()" />
+          <input id="demoMode" type="checkbox" onchange="toggleApiInput()" />
           <label for="demoMode" style="margin:0">Demo Preview Mode</label>
         </div>
-        <div id="apiWrap" class="hidden">
+        <div id="apiwrap">
           <label>Apps Script Web App URL</label>
-          <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          <input id="apiUrl" value="https://script.google.com/macros/s/AKfycbyjED-JBflbk-2gunEXHJh6Bq5SFA6CsmKcWdv6zAF4ayV7EnKK-GgqAbbZgmpLtmd8hw/exec" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div><label>User ID</label><input id="userId" value="NUR-101" /></div>
         <div><label>Nurse Name</label><input id="userName" value="" placeholder="e.g. Priya Patel" /></div>

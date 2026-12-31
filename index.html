@@ -2520,8 +2520,7 @@ function lockPatientSingleView(pid, pName) {
   };
   st.activePatientId = cleanId;
   saveStore(st);
-  syncUI();
-
+ 
   ['tabBtn-patients', 'tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach(id => {
     const b = document.getElementById(id);
     if (b) { b.classList.add('hidden'); b.style.display = 'none'; }

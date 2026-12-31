@@ -3588,6 +3588,25 @@ function setVitalChoice(fieldKey, choice) {
       el.readOnly = false;
     });
     if (typeof applyRoleAccess === 'function') applyRoleAccess();
+    const isAdmin = badge.includes('ADMINISTRATOR') || badge.includes('| ADMIN');
+if (isAdmin) {
+  ['tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.classList.add('hidden');
+      btn.style.setProperty('display', 'none', 'important');
+    }
+  });
+  ['tabBtn-patients', 'tabBtn-reports'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.classList.remove('hidden');
+      btn.style.removeProperty('display');
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+    }
+  });
+}
   }
   return;
 }

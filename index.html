@@ -2416,7 +2416,7 @@ if (ids.length) {
   st.activePatientId = '';
 }
 saveStore(st);
-    }
+
     loginMsg.classList.add('hidden');
     loginCard.classList.add('hidden');
     appCard.classList.remove('hidden');
@@ -2455,7 +2455,7 @@ if (isPatient) {
     });
   } else if (isNurse) {
     switchTab('vitals', document.getElementById('tabBtn-vitals'));
-
+}
 } catch (err) {
   loginMsg.classList.remove('hidden');
   loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);

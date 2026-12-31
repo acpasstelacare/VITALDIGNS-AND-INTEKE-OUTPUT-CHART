@@ -2332,7 +2332,7 @@ const stateData = await stateRes.json();
           customRoutes: ex?.customRoutes || [],
           linesConfig: ex?.linesConfig || {},
           accessStatus: p.accessStatus || 'ACTIVE',
-          canEdit: typeof p.canEdit === 'boolean' ? p.canEdit : true
+          canEdit: typeof p.canEdit === 'boolean' ? p.canEdit : true,
           recordsByDate: ex?.recordsByDate || {}
         };
       });

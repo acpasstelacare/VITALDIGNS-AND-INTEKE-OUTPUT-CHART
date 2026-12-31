@@ -3580,36 +3580,39 @@ function setVitalChoice(fieldKey, choice) {
     const isPatient =
       badge.includes('(PATIENT') ||
       (sess && String(sess.role || '').toUpperCase() === 'PATIENT');
-    if (!isPatient) {
-  if (window.__patientWasLocked) {
-    window.__patientWasLocked = false;
-    document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach((el) => {
-      el.disabled = false;
-      el.readOnly = false;
-    });
-    if (typeof applyRoleAccess === 'function') applyRoleAccess();
-    const isAdmin = badge.includes('ADMINISTRATOR') || badge.includes('| ADMIN');
-if (isAdmin) {
-  ['tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) {
-      btn.classList.add('hidden');
-      btn.style.setProperty('display', 'none', 'important');
+   if (!isPatient) {
+      const isAdmin = badge.includes('ADMINISTRATOR') || badge.includes('| ADMIN');
+      if (isAdmin) {
+        ['tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.classList.add('hidden');
+            btn.style.setProperty('display', 'none', 'important');
+          }
+        });
+        ['tabBtn-patients', 'tabBtn-reports'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.classList.remove('hidden');
+            btn.style.removeProperty('display');
+            btn.disabled = false;
+            btn.removeAttribute('aria-disabled');
+          }
+        });
+      }
+
+      if (window.__patientWasLocked) {
+        window.__patientWasLocked = false;
+        document
+          .querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button')
+          .forEach((el) => {
+            el.disabled = false;
+            el.readOnly = false;
+          });
+        if (typeof applyRoleAccess === 'function') applyRoleAccess();
+      }
+      return;
     }
-  });
-  ['tabBtn-patients', 'tabBtn-reports'].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) {
-      btn.classList.remove('hidden');
-      btn.style.removeProperty('display');
-      btn.disabled = false;
-      btn.removeAttribute('aria-disabled');
-    }
-  });
-}
-  }
-  return;
-}
 window.__patientWasLocked = true;
 
     window.__inPatientLock = true;

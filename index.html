@@ -2119,7 +2119,49 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
     if (typeof renderCustomVitalChips === 'function') renderCustomVitalChips();
     if (typeof syncNewDrugFormMode === 'function') syncNewDrugFormMode();
   }
-  syncUI();
+ syncUI();
+  applyPatientTabAccess(ptId);
+}
+    function applyPatientTabAccess(patientId) {
+  const st = typeof getStore === 'function' ? getStore() : null;
+  const pid = patientId || (st && st.activePatientId) || '';
+  const pt = st && st.patients ? st.patients[pid] : null;
+  const role = (typeof session !== 'undefined' && session && session.role) ? String(session.role).toUpperCase() : '';
+  const isNurseInactive = Boolean(role === 'NURSE' && pt && pt.canEdit === false);
+
+  const tabIds = [
+    'tabBtn-patients',
+    'tabBtn-vitals',
+    'tabBtn-io',
+    'tabBtn-drugs',
+    'tabBtn-notes',
+    'tabBtn-reports'
+  ];
+
+  tabIds.forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    if (isNurseInactive) {
+      btn.style.display = (id === 'tabBtn-reports') ? '' : 'none';
+    } else if (role === 'NURSE' && id === 'tabBtn-patients') {
+      btn.style.display = 'none';
+    } else {
+      btn.style.display = '';
+    }
+  });
+
+  const msgEl = document.getElementById('appMsg');
+  if (isNurseInactive) {
+    const reportBtn = document.getElementById('tabBtn-reports');
+    if (typeof switchTab === 'function' && reportBtn) {
+      switchTab('reports', reportBtn);
+    }
+    if (msgEl) {
+      msgEl.textContent = 'INACTIVE patient: માત્ર 5. Report Calendar (Read-Only) ઉપલબ્ધ છે.';
+    }
+  } else if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
+    msgEl.textContent = 'Ready';
+  }
 }
 function openPatientChart(ptId) {
   switchActivePatient(ptId);

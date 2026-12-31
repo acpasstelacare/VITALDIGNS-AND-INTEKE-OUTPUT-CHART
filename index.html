@@ -2296,17 +2296,17 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
       apiUrl: endpoint
     };
 
-    const stateRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-       action: 'getState',
-role: session.role,
-loginId: session.userId,
-patientId: session.patientId || ''
-    });
-    const stateData = await stateRes.json();
-
+  const stateRes = await fetch(endpoint, {
+  method: 'POST',
+  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  body: JSON.stringify({
+    action: 'getState',
+    role: session.role,
+    loginId: session.userId,
+    patientId: session.patientId || ''
+  })
+});
+const stateData = await stateRes.json();
     const st = getStore();
     if (stateData && stateData.ok && Array.isArray(stateData.patients)) {
       const allowedIds = new Set();

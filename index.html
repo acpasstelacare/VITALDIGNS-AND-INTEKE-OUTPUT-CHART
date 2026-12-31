@@ -2226,15 +2226,165 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
   }
 }
 
-    function login() {
-      if (!demoMode.checked && !apiUrl.value.trim()) { loginMsg.classList.remove('hidden'); loginMsg.textContent = 'URL નાખો.'; return; }
-      const userNameVal = (document.getElementById('userName')?.value || '').trim();
-session = { userId: userId.value.trim() || 'NUR-101', userName: userNameVal, role: demoRole.value, shift: shiftType.value };
-      loginCard.classList.add('hidden'); appCard.classList.remove('hidden'); sessionBar.classList.remove('hidden');
-      userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
-      syncUI();
-      if (session.role !== 'Admin') switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    async function login() {
+  const endpoint = (apiUrl?.value || '').trim();
+  const idVal = (userId?.value || '').trim();
+  const pinVal = (userPin?.value || '').trim();
+  const roleVal = (demoRole?.value || '').trim();
+  const userNameVal = (document.getElementById('userName')?.value || '').trim();
+
+  loginMsg.classList.add('hidden');
+  loginMsg.textContent = '';
+
+  if (demoMode?.checked) {
+    session = {
+      userId: idVal || 'NUR-101',
+      userName: userNameVal,
+      role: roleVal,
+      shift: shiftType.value,
+      isDemo: true,
+      apiUrl: endpoint
+    };
+    loginCard.classList.add('hidden');
+    appCard.classList.remove('hidden');
+    sessionBar.classList.remove('hidden');
+    userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
+    syncUI();
+    if (session.role !== 'ADMINISTRATOR') switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    return;
+  }
+
+  if (!endpoint) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'URL નાખો.';
+    return;
+  }
+  if (!idVal || !pinVal) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'LOG IN ID અને PASSWORD ફરજિયાત છે.';
+    return;
+  }
+
+  loginMsg.classList.remove('hidden');
+  loginMsg.textContent = 'Sheet માં login verify થઈ રહ્યું છે...';
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'login',
+        type: roleVal,
+        loginId: idVal,
+        password: pinVal
+      })
+    });
+    const data = await res.json();
+
+    if (!data || !data.ok || !data.user) {
+      loginMsg.textContent = (data && data.error) || 'LOG IN ID અથવા PASSWORD ખોટો છે.';
+      return;
     }
+
+    session = {
+      userId: data.user.loginId || idVal,
+      userName: data.user.name || userNameVal,
+      role: data.user.type || roleVal,
+      shift: shiftType.value,
+      isDemo: false,
+      apiUrl: endpoint
+    };
+
+    const stateRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'getState',
+        role: session.role,
+        loginId: session.userId
+      })
+    });
+    const stateData = await stateRes.json();
+
+    const st = getStore();
+    if (stateData && stateData.ok && Array.isArray(stateData.patients)) {
+      const allowedIds = new Set();
+      const sheetPatients = {};
+
+      stateData.patients.forEach(p => {
+        const pid = String(p.patientId || '').trim().toUpperCase();
+        if (!pid) return;
+        const ex = st.patients[pid];
+        sheetPatients[pid] = {
+          id: pid,
+          name: p.patientName || ex?.name || pid,
+          ageSex: ex?.ageSex || '—',
+          serviceStartDate: ex?.serviceStartDate || todayIso,
+          doc: ex?.doc || '—',
+          diag: ex?.diag || '—',
+          fields: ex?.fields || BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key),
+          vitalFieldOrder: ex?.vitalFieldOrder || BASE_VITAL_FIELDS.map(f => f.key),
+          customVitalFields: ex?.customVitalFields || [],
+          ioInFields: ex?.ioInFields || [...DEFAULT_IO_IN],
+          ioOutFields: ex?.ioOutFields || [...DEFAULT_IO_OUT],
+          prescribedDrugs: ex?.prescribedDrugs || [],
+          customRoutes: ex?.customRoutes || [],
+          linesConfig: ex?.linesConfig || {},
+          recordsByDate: ex?.recordsByDate || {}
+        };
+      });
+
+      if (session.role === 'NURSE' && Array.isArray(stateData.nurseStatus)) {
+        stateData.nurseStatus.forEach(row => {
+          if (String(row.nurseId || '').trim().toUpperCase() === session.userId.toUpperCase()) {
+            const pid = String(row.patientId || '').trim().toUpperCase();
+            if (pid) allowedIds.add(pid);
+          }
+        });
+      } else if (session.role === 'PATIENT') {
+        const targetId = String(data.user.patientId || '').trim().toUpperCase();
+        if (targetId) allowedIds.add(targetId);
+      }
+
+      if (session.role === 'ADMINISTRATOR') {
+        st.patients = sheetPatients;
+      } else {
+        const filtered = {};
+        allowedIds.forEach(pid => {
+          if (sheetPatients[pid]) filtered[pid] = sheetPatients[pid];
+        });
+        st.patients = filtered;
+      }
+
+      const ids = Object.keys(st.patients);
+      if (ids.length) st.activePatientId = ids[0];
+      saveStore(st);
+    }
+
+    loginMsg.classList.add('hidden');
+    loginCard.classList.add('hidden');
+    appCard.classList.remove('hidden');
+    sessionBar.classList.remove('hidden');
+    userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
+
+    syncUI();
+
+    const isPatient = session.role === 'PATIENT';
+    const isNurse = session.role === 'NURSE';
+    document.getElementById('tabBtn-patients')?.classList.toggle('hidden', ! (session.role === 'ADMINISTRATOR'));
+    document.querySelectorAll('.edit-btn').forEach(b => { b.disabled = isPatient; });
+    if (activePatientSelect) activePatientSelect.disabled = isPatient;
+
+    if (isPatient) {
+      switchTab('reports', document.getElementById('tabBtn-reports'));
+    } else if (isNurse) {
+      switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    }
+  } catch (err) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);
+  }
+}
 
     function logout() { session = null; appCard.classList.add('hidden'); sessionBar.classList.add('hidden'); loginCard.classList.remove('hidden'); }
 

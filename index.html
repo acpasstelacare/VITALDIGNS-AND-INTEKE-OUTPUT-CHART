@@ -3580,7 +3580,18 @@ function setVitalChoice(fieldKey, choice) {
     const isPatient =
       badge.includes('(PATIENT') ||
       (sess && String(sess.role || '').toUpperCase() === 'PATIENT');
-    if (!isPatient) return;
+    if (!isPatient) {
+  if (window.__patientWasLocked) {
+    window.__patientWasLocked = false;
+    document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach((el) => {
+      el.disabled = false;
+      el.readOnly = false;
+    });
+    if (typeof applyRoleAccess === 'function') applyRoleAccess();
+  }
+  return;
+}
+window.__patientWasLocked = true;
 
     window.__inPatientLock = true;
     try {

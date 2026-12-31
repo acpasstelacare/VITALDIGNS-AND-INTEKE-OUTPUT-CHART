@@ -3573,26 +3573,90 @@ function setVitalChoice(fieldKey, choice) {
   if (notDoneBtn) notDoneBtn.classList.toggle('active-notdone', next === 'NOT_DONE');
 }
 (function () {
-  if (typeof syncUI !== 'function' || window.__syncUiPatientWrapped) return;
-  const origSyncUI = syncUI;
-  window.__syncUiPatientWrapped = true;
+  function runPatientLockOnce() {
+    if (window.__inPatientLock) return;
+    const badge = document.getElementById('userBadge')?.textContent || '';
+    const sess = typeof session !== 'undefined' && session ? session : null;
+    const isPatient =
+      badge.includes('(PATIENT') ||
+      (sess && String(sess.role || '').toUpperCase() === 'PATIENT');
+    if (!isPatient) return;
 
-  syncUI = function (...args) {
-    const res = origSyncUI.apply(this, args);
-    const isPatientRole =
-      (typeof session !== 'undefined' && session && String(session.role || '').toUpperCase() === 'PATIENT') ||
-      (document.getElementById('userBadge')?.textContent || '').includes('(PATIENT');
+    window.__inPatientLock = true;
+    try {
+      const pid = String(
+        (sess && (sess.patientId || sess.userId)) ||
+          badge.split('|')[0] ||
+          'PT 102'
+      ).trim();
+      const pName = (sess && (sess.username || sess.userName)) || pid;
+      if (typeof window.lockPatientSingleView === 'function') {
+        window.lockPatientSingleView(pid, pName);
+      }
 
-    if (isPatientRole && typeof lockPatientSingleView === 'function') {
-      const pid =
-        (typeof session !== 'undefined' && session && (session.patientId || session.userId)) ||
-        (document.getElementById('userBadge')?.textContent || '').split('|')[0].trim() ||
-        'PT 102';
-      lockPatientSingleView(pid, session?.username || session?.userName || pid);
+      const sel = document.getElementById('activePatientSelect');
+      if (sel && !sel.value) {
+        const opt = document.createElement('option');
+        opt.value = pid;
+        opt.textContent = pid;
+        sel.innerHTML = '';
+        sel.appendChild(opt);
+        sel.value = pid;
+        sel.disabled = true;
+      }
+
+      [
+        'tabBtn-patients',
+        'tabBtn-vitals',
+        'tabBtn-io',
+        'tabBtn-drugs',
+        'tabBtn-notes'
+      ].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.classList.add('hidden');
+          b.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      const rep = document.getElementById('tabBtn-reports');
+      if (rep) {
+        rep.classList.remove('hidden');
+        rep.style.setProperty('display', '', 'important');
+        if (
+          typeof switchTab === 'function' &&
+          document.getElementById('tab-reports')?.classList.contains('hidden')
+        ) {
+          switchTab('reports', rep);
+        }
+      }
+    } finally {
+      window.__inPatientLock = false;
     }
-    return res;
-  };
-})();    
+  }
+
+  if (typeof syncUI === 'function' && !window.__syncUiPatientFinalWrapped) {
+    const orig = syncUI;
+    window.__syncUiPatientFinalWrapped = true;
+    syncUI = function (...args) {
+      const r = orig.apply(this, args);
+      runPatientLockOnce();
+      return r;
+    };
+  }
+
+  const badgeEl = document.getElementById('userBadge');
+  if (badgeEl && !window.__patientBadgeObs) {
+    window.__patientBadgeObs = new MutationObserver(() => runPatientLockOnce());
+    window.__patientBadgeObs.observe(badgeEl, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  }
+  setTimeout(runPatientLockOnce, 250);
+})();
+    
   </script>
   <div id="qrScanModal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;">
     <div style="background:#fff;border-radius:10px;padding:14px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;">

@@ -2006,9 +2006,10 @@ const lc = pt.linesConfig || {};
   setVal('lineOther2Date', lc.other2Date);
   setVal('lineOther3Name', lc.other3Name);
   setVal('lineOther3Date', lc.other3Date);
-  activePatientSelect.innerHTML = Object.values(st.patients).map(p =>
-    `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} — ${p.name}</option>`
-  ).join('');
+ activePatientSelect.innerHTML = Object.values(st.patients).map(p => {
+  const tag = p.canEdit === false ? ' [READ-ONLY]' : '';
+  return `<option value="${p.id}" ${p.id === pt.id ? 'selected' : ''}>${p.id} - ${p.name}${tag}</option>`;
+}).join('');
   patientName.value = pt.name;
   patientAgeSex.value = pt.ageSex;
   diagnosis.value = pt.diag;
@@ -2019,13 +2020,13 @@ const lc = pt.linesConfig || {};
   drugsDayBadge.textContent = dayInfo.label;
   notesDayBadge.textContent = dayInfo.label;
 
-  document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.patients).map(p => {
-    const allF = getAllVitalFieldsForPatient(p);
-    const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
-    const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x => x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x => x.label).join(', ')}`;
-    return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '—'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td><td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td></tr>`;
-  }).join('');
-
+document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.patients).map(p => {
+  const allF = getAllVitalFieldsForPatient(p);
+  const vLabels = allF.filter(f => p.fields.includes(f.key)).map(f => f.label).join(', ');
+  const ioLabels = `IN: ${(p.ioInFields || DEFAULT_IO_IN).map(x => x.label).join(', ')} | OUT: ${(p.ioOutFields || DEFAULT_IO_OUT).map(x => x.label).join(', ')}`;
+  const statusLabel = p.canEdit === false ? 'INACTIVE (Read-Only)' : 'ACTIVE';
+  return `<tr><td><strong>${p.id}</strong></td><td>${p.name}</td><td>${p.serviceStartDate || '-'}</td><td>${p.ageSex}</td><td>${p.diag}</td><td>${statusLabel}</td><td style="font-size:12px">${vLabels}</td><td style="font-size:12px">${ioLabels}</td><td><button type="button" class="mini-btn" onclick="openPatientChart('${p.id}')">Create/Update Fields</button></td></tr>`;
+}).join('');
   buildTransposedVitalsUI(pt, rec);
   const vOpen = populateSlotSelect('vSlot', rec.vLockedCount, 'vNextLabel', 'Vitals');
 
@@ -2299,10 +2300,10 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        action: 'getState',
-        role: session.role,
-        loginId: session.userId
-      })
+       action: 'getState',
+role: session.role,
+loginId: session.userId,
+patientId: session.patientId || ''
     });
     const stateData = await stateRes.json();
 
@@ -2330,6 +2331,8 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
           prescribedDrugs: ex?.prescribedDrugs || [],
           customRoutes: ex?.customRoutes || [],
           linesConfig: ex?.linesConfig || {},
+          accessStatus: p.accessStatus || 'ACTIVE',
+          canEdit: typeof p.canEdit === 'boolean' ? p.canEdit : true
           recordsByDate: ex?.recordsByDate || {}
         };
       });
@@ -2372,7 +2375,14 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
     const isPatient = session.role === 'PATIENT';
     const isNurse = session.role === 'NURSE';
     document.getElementById('tabBtn-patients')?.classList.toggle('hidden', ! (session.role === 'ADMINISTRATOR'));
-    document.querySelectorAll('.edit-btn').forEach(b => { b.disabled = isPatient; });
+  const activePt = (typeof getStore === 'function' && getStore().patients)
+  ? getStore().patients[activePatientSelect?.value]
+  : null;
+const canEditActive = session.role === 'ADMINISTRATOR'
+  ? true
+  : (isNurse ? Boolean(activePt && activePt.canEdit !== false) : false);
+
+document.querySelectorAll('.edit-btn').forEach(b => { b.disabled = !canEditActive; });
     if (activePatientSelect) activePatientSelect.disabled = isPatient;
 
     if (isPatient) {

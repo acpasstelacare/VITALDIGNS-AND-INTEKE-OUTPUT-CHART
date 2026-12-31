@@ -3573,7 +3573,27 @@ function setVitalChoice(fieldKey, choice) {
   if (doneBtn) doneBtn.classList.toggle('active-done', next === 'DONE');
   if (notDoneBtn) notDoneBtn.classList.toggle('active-notdone', next === 'NOT_DONE');
 }
-    
+(function () {
+  if (typeof syncUI !== 'function' || window.__syncUiPatientWrapped) return;
+  const origSyncUI = syncUI;
+  window.__syncUiPatientWrapped = true;
+
+  syncUI = function (...args) {
+    const res = origSyncUI.apply(this, args);
+    const isPatientRole =
+      (typeof session !== 'undefined' && session && String(session.role || '').toUpperCase() === 'PATIENT') ||
+      (document.getElementById('userBadge')?.textContent || '').includes('(PATIENT');
+
+    if (isPatientRole && typeof lockPatientSingleView === 'function') {
+      const pid =
+        (typeof session !== 'undefined' && session && (session.patientId || session.userId)) ||
+        (document.getElementById('userBadge')?.textContent || '').split('|')[0].trim() ||
+        'PT 102';
+      lockPatientSingleView(pid, session?.username || session?.userName || pid);
+    }
+    return res;
+  };
+})();    
   </script>
   <div id="qrScanModal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;">
     <div style="background:#fff;border-radius:10px;padding:14px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;">

@@ -2180,7 +2180,8 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
         if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
           msgEl.textContent = 'Ready';
         }
-
+      }
+  }
 function openPatientChart(ptId) {
   switchActivePatient(ptId);
   switchTab('patients', document.getElementById('tabBtn-patients'));

@@ -2160,13 +2160,13 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
           switchTab('patients', patBtn);
         }
         const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.display = 'none';
+        if (chartCfg) chartCfg.style.setProperty('display', 'none', 'important');
         if (msgEl) {
           msgEl.textContent = 'ADMIN mode: Patient Creation & Report Calendar only.';
         }
       } else if (isNurseInactive) {
         const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.display = '';
+        if (chartCfg) chartCfg.style.removeProperty('display');
         const reportBtn = document.getElementById('tabBtn-reports');
         if (typeof switchTab === 'function' && reportBtn) {
           switchTab('reports', reportBtn);
@@ -2176,7 +2176,7 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
         }
       } else {
         const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.display = '';
+        if (chartCfg) chartCfg.style.removeProperty('display');
         if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
           msgEl.textContent = 'Ready';
         }

@@ -2159,10 +2159,14 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
         if (typeof switchTab === 'function' && patBtn) {
           switchTab('patients', patBtn);
         }
+        const chartCfg = document.getElementById('patientChartConfigBox');
+        if (chartCfg) chartCfg.style.display = 'none';
         if (msgEl) {
-          msgEl.textContent = 'ADMIN mode: Tab 0 (Patients) & Tab 5 (Reports) available.';
+          msgEl.textContent = 'ADMIN mode: Patient Creation & Report Calendar only.';
         }
       } else if (isNurseInactive) {
+        const chartCfg = document.getElementById('patientChartConfigBox');
+        if (chartCfg) chartCfg.style.display = '';
         const reportBtn = document.getElementById('tabBtn-reports');
         if (typeof switchTab === 'function' && reportBtn) {
           switchTab('reports', reportBtn);
@@ -2170,10 +2174,13 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
         if (msgEl) {
           msgEl.textContent = 'INACTIVE patient: માત્ર 5. Report Calendar (Read-Only) ઉપલબ્ધ છે.';
         }
-      } else if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
-        msgEl.textContent = 'Ready';
-      }
-    }
+      } else {
+        const chartCfg = document.getElementById('patientChartConfigBox');
+        if (chartCfg) chartCfg.style.display = '';
+        if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
+          msgEl.textContent = 'Ready';
+        }
+
 function openPatientChart(ptId) {
   switchActivePatient(ptId);
   switchTab('patients', document.getElementById('tabBtn-patients'));
@@ -2214,6 +2221,31 @@ function savePatientOnly() {
   appMsg.textContent = isNew
     ? `${id} (${name}) Registered Patients માં ઉમેરાયો અને Current Patient બન્યો.`
     : `${id} (${name}) ની Patient details અપડેટ થઈ.`;
+const apiEndpoint = (typeof session !== 'undefined' && session && session.apiUrl)
+        || (document.getElementById('apiUrl')?.value || '').trim();
+      const isDemo = Boolean(typeof session !== 'undefined' && session && session.isDemo)
+        || Boolean(document.getElementById('demoMode')?.checked);
+
+      if (!isDemo && apiEndpoint) {
+        fetch(apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'savePatient',
+            patientId: id,
+            patientName: name
+          })
+        })
+          .then(r => r.json())
+          .then(res => {
+            if (!res || !res.ok) {
+              alert('Sheet PATIENT sync failed: ' + (res && res.error ? res.error : 'Unknown error'));
+            } else {
+              appMsg.textContent = `${id} (${name}) Sheet PATIENT tab માં save થયો.`;
+            }
+          })
+          .catch(err => alert('Sheet PATIENT sync error: ' + err));
+      }
 }
 
 function saveFieldsForActivePatient() {

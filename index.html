@@ -2232,27 +2232,28 @@ const apiEndpoint = (typeof session !== 'undefined' && session && session.apiUrl
         || Boolean(document.getElementById('demoMode')?.checked);
 
       if (!isDemo && apiEndpoint) {
-        fetch(apiEndpoint, {
-         body: JSON.stringify({
-          action: 'savePatient',
-          patientId: id,
-          patientName: name,
-          ageSex: st.patients[id].ageSex || '',
-          startDate: st.patients[id].serviceStartDate || startDate || '',
-          diagnosis: st.patients[id].diag || ''
-        })
-          .then(r => r.json())
-          .then(res => {
-            if (!res || !res.ok) {
-              alert('Sheet PATIENT sync failed: ' + (res && res.error ? res.error : 'Unknown error'));
-            } else {
-              appMsg.textContent = `${id} (${name}) Sheet PATIENT tab માં save થયો.`;
-            }
+          fetch(apiEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'savePatient',
+              patientId: id,
+              patientName: name,
+              ageSex: st.patients[id].ageSex || '',
+              startDate: st.patients[id].serviceStartDate || startDate || '',
+              diagnosis: st.patients[id].diag || ''
+            })
           })
-          .catch(err => alert('Sheet PATIENT sync error: ' + err));
-      }
-
-
+            .then(r => r.json())
+            .then(res => {
+              if (!res || !res.ok) {
+                alert('Sheet PATIENT sync failed: ' + (res && res.error ? res.error : 'Unknown error'));
+              } else {
+                appMsg.textContent = `${id} (${name}) Sheet PATIENT tab માં save થયો.`;
+              }
+            })
+            .catch(err => alert('Sheet PATIENT sync error: ' + err));
+        }
 function saveFieldsForActivePatient() {
   const st = getStore();
   const id = st.activePatientId;

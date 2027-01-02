@@ -3787,6 +3787,25 @@ window.__patientWasLocked = true;
       subtree: true
     });
   }
+const nurseBadge = document.getElementById('userBadge')?.textContent || '';
+  const nurseSess = typeof session !== 'undefined' && session ? session : null;
+  const isNurseRole =
+    String(nurseSess?.role || '').toUpperCase() === 'NURSE' ||
+    nurseBadge.includes('(NURSE');
+  if (isNurseRole) {
+    const b = document.getElementById('tabBtn-patients');
+    if (b) {
+      b.classList.remove('hidden');
+      b.style.removeProperty('display');
+      b.disabled = false;
+      b.removeAttribute('aria-disabled');
+    }
+    const cfg = document.getElementById('patientChartConfigBox');
+    if (cfg) {
+      cfg.classList.remove('hidden');
+      cfg.style.removeProperty('display');
+    }
+  }
   setTimeout(runPatientLockOnce, 250);
 })();
     

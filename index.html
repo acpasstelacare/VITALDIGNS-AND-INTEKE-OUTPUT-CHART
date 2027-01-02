@@ -2146,8 +2146,7 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
           btn.style.display = (id === 'tabBtn-patients' || id === 'tabBtn-reports') ? '' : 'none';
         } else if (isNurseInactive) {
           btn.style.display = (id === 'tabBtn-reports') ? '' : 'none';
-        } else if (role === 'NURSE' && id === 'tabBtn-patients') {
-          btn.style.display = 'none';
+       
         } else {
           btn.style.display = '';
         }

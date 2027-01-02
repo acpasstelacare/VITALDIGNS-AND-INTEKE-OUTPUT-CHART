@@ -3682,8 +3682,8 @@ function setVitalChoice(fieldKey, choice) {
             btn.removeAttribute('aria-disabled');
           }
         });
-        const cfgBox = document.getElementById('patientChartConfigBox');
-        if (cfgBox) { cfgBox.classList.remove('hidden'); cfgBox.style.removeProperty('display'); }
+      const cfgBox = document.getElementById('patientChartConfigBox');
+if (cfgBox) { cfgBox.classList.add('hidden'); cfgBox.style.setProperty('display', 'none', 'important'); }
         const listTbl = document.getElementById('patientsListTable')?.closest('.card, .chart-card');
         if (listTbl) { listTbl.classList.remove('hidden'); listTbl.style.removeProperty('display'); }
       }

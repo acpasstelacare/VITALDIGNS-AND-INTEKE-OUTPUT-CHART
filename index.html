@@ -2180,6 +2180,18 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
           msgEl.textContent = 'Ready';
         }
       }
+if (role === 'NURSE') {
+  const patBtn = document.getElementById('tabBtn-patients');
+  if (patBtn) {
+    patBtn.classList.remove('hidden');
+    patBtn.style.removeProperty('display');
+  }
+  const cfgBox = document.getElementById('patientChartConfigBox');
+  if (cfgBox) {
+    cfgBox.classList.remove('hidden');
+    cfgBox.style.removeProperty('display');
+  }
+} 
   }
 function openPatientChart(ptId) {
   switchActivePatient(ptId);

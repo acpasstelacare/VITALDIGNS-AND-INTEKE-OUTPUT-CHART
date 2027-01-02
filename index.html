@@ -3790,10 +3790,10 @@ window.__patientWasLocked = true;
 window.__unhideNurseTab0 = () => {
   const b = document.getElementById('tabBtn-patients');
   const cfg = document.getElementById('patientChartConfigBox');
-  const badge = (document.getElementById('userBadge')?.textContent || '').toUpperCase();
-  if (!b || !badge.includes('NURSE')) return;
+  const headerText = (document.body?.innerText || '').toUpperCase();
+  if (!b || !headerText.includes('(NURSE')) return;
   b.classList.remove('hidden');
-  b.style.removeProperty('display');
+  b.style.setProperty('display', 'inline-flex', 'important');
   b.disabled = false;
   b.removeAttribute('aria-disabled');
   if (cfg) { cfg.classList.remove('hidden'); cfg.style.removeProperty('display'); }

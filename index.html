@@ -3665,7 +3665,7 @@ function setVitalChoice(fieldKey, choice) {
       (sess && String(sess.role || '').toUpperCase() === 'PATIENT');
    if (!isPatient) {
       const isAdmin = badge.includes('ADMINISTRATOR') || badge.includes('| ADMIN');
-      if (isAdmin) {
+     if (isAdmin) {
         ['tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach((id) => {
           const btn = document.getElementById(id);
           if (btn) {
@@ -3682,6 +3682,10 @@ function setVitalChoice(fieldKey, choice) {
             btn.removeAttribute('aria-disabled');
           }
         });
+        const cfgBox = document.getElementById('patientChartConfigBox');
+        if (cfgBox) { cfgBox.classList.remove('hidden'); cfgBox.style.removeProperty('display'); }
+        const listTbl = document.getElementById('patientsListTable')?.closest('.card, .chart-card');
+        if (listTbl) { listTbl.classList.remove('hidden'); listTbl.style.removeProperty('display'); }
       }
 
       if (window.__patientWasLocked) {

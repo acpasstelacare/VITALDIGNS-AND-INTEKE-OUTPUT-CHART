@@ -3724,19 +3724,21 @@ window.__patientWasLocked = true;
         sel.disabled = true;
       }
 
-      [
-        'tabBtn-patients',
-        'tabBtn-vitals',
-        'tabBtn-io',
-        'tabBtn-drugs',
-        'tabBtn-notes'
-      ].forEach((id) => {
-        const b = document.getElementById(id);
-        if (b) {
-          b.classList.add('hidden');
-          b.style.setProperty('display', 'none', 'important');
-        }
-      });
+      if (isPatient) {
+  [
+    'tabBtn-patients',
+    'tabBtn-vitals',
+    'tabBtn-io',
+    'tabBtn-drugs',
+    'tabBtn-notes'
+  ].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.classList.add('hidden');
+      b.style.setProperty('display', 'none', 'important');
+    }
+  });
+}
 
       const rep = document.getElementById('tabBtn-reports');
       if (rep) {

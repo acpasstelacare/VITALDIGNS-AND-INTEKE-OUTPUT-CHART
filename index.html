@@ -2340,10 +2340,24 @@ if (appCardEl && repEl && repEl.parentElement !== appCardEl) appCardEl.appendChi
     appCard.classList.remove('hidden');
     sessionBar.classList.remove('hidden');
     userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
-    syncUI();
-    if (session.role !== 'ADMINISTRATOR') switchTab('vitals', document.getElementById('tabBtn-vitals'));
-    return;
-  }
+   syncUI();
+        const roleUpper = String(session.role || '').toUpperCase();
+        if (roleUpper === 'ADMINISTRATOR' || roleUpper === 'ADMIN') {
+          switchTab('patients', document.getElementById('tabBtn-patients'));
+        } else if (roleUpper === 'PATIENT') {
+          switchTab('reports', document.getElementById('tabBtn-reports'));
+        } else if (roleUpper === 'NURSE') {
+          const st = typeof getStore === 'function' ? getStore() : null;
+          const pt = st && st.patients ? st.patients[st.activePatientId] : null;
+          if (pt && pt.canEdit === false) {
+            switchTab('reports', document.getElementById('tabBtn-reports'));
+          } else {
+            switchTab('patients', document.getElementById('tabBtn-patients'));
+          }
+        } else {
+          switchTab('vitals', document.getElementById('tabBtn-vitals'));
+        }
+        return;  }
 
   if (!endpoint) {
     loginMsg.classList.remove('hidden');

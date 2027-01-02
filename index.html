@@ -2217,6 +2217,7 @@ function savePatientOnly() {
     ioOutFields: ex?.ioOutFields || [...DEFAULT_IO_OUT],
     prescribedDrugs: ex?.prescribedDrugs || [],
     customRoutes: ex?.customRoutes || [],
+    linesConfig: ex?.linesConfig || {},
     recordsByDate: ex?.recordsByDate || {}
   };
 
@@ -2226,34 +2227,37 @@ function savePatientOnly() {
   appMsg.textContent = isNew
     ? `${id} (${name}) Registered Patients માં ઉમેરાયો અને Current Patient બન્યો.`
     : `${id} (${name}) ની Patient details અપડેટ થઈ.`;
-const apiEndpoint = (typeof session !== 'undefined' && session && session.apiUrl)
-        || (document.getElementById('apiUrl')?.value || '').trim();
-      const isDemo = Boolean(typeof session !== 'undefined' && session && session.isDemo)
-        || Boolean(document.getElementById('demoMode')?.checked);
 
-      if (!isDemo && apiEndpoint) {
-          fetch(apiEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'savePatient',
-              patientId: id,
-              patientName: name,
-              ageSex: st.patients[id].ageSex || '',
-              startDate: st.patients[id].serviceStartDate || startDate || '',
-              diagnosis: st.patients[id].diag || ''
-            })
-          })
-            .then(r => r.json())
-            .then(res => {
-              if (!res || !res.ok) {
-                alert('Sheet PATIENT sync failed: ' + (res && res.error ? res.error : 'Unknown error'));
-              } else {
-                appMsg.textContent = `${id} (${name}) Sheet PATIENT tab માં save થયો.`;
-              }
-            })
-            .catch(err => alert('Sheet PATIENT sync error: ' + err));
+  const apiEndpoint = (typeof session !== 'undefined' && session && session.apiUrl)
+    || (document.getElementById('apiUrl')?.value || '').trim();
+  const isDemo = Boolean(typeof session !== 'undefined' && session && session.isDemo)
+    || Boolean(document.getElementById('demoMode')?.checked);
+
+  if (!isDemo && apiEndpoint) {
+    fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'savePatient',
+        patientId: id,
+        patientName: name,
+        ageSex: st.patients[id].ageSex || '',
+        startDate: st.patients[id].serviceStartDate || startDate || '',
+        diagnosis: st.patients[id].diag || ''
+      })
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (!res || !res.ok) {
+          alert('Sheet PATIENT sync failed: ' + (res && res.error ? res.error : 'Unknown error'));
+        } else {
+          appMsg.textContent = `${id} (${name}) Sheet PATIENT tab માં save થયો.`;
         }
+      })
+      .catch(err => alert('Sheet PATIENT sync error: ' + err));
+  }
+}
+
 function saveFieldsForActivePatient() {
   const st = getStore();
   const id = st.activePatientId;
@@ -2271,7 +2275,7 @@ function saveFieldsForActivePatient() {
   pt.ioOutFields = [...draftIoOut];
   pt.prescribedDrugs = [...draftPrescribedDrugs];
   pt.customRoutes = [...draftCustomRoutes];
-pt.linesConfig = {
+  pt.linesConfig = {
     ivCannulaCvpDate: document.getElementById('lineIvStartDate')?.value || '',
     rtPegDate: document.getElementById('lineRtStartDate')?.value || '',
     etTtDate: document.getElementById('lineEtStartDate')?.value || '',
@@ -2286,6 +2290,262 @@ pt.linesConfig = {
   saveStore(st);
   syncUI();
   appMsg.textContent = `${id} (${pt.name}) ના Fields / Drugs / Routes save થયા.`;
+}
+
+function createOrUpdatePatient() {
+  saveFieldsForActivePatient();
+}
+```[cite: 10]
+
+---
+
+### 2. `login()` (આખું function બદલો)
+
+`async function login()` થી શરૂ કરીને `function lockPatientSingleView(` ની તરત ઉપરના `}` સુધી select કરી આનાથી replace કરો:
+
+```javascript
+async function login() {
+  const endpoint = (apiUrl?.value || '').trim();
+  const idVal = (userId?.value || '').trim();
+  const pinVal = (userPin?.value || '').trim();
+  const roleVal = (demoRole?.value || '').trim();
+  const userNameVal = (document.getElementById('userName')?.value || '').trim();
+
+  loginMsg.classList.add('hidden');
+  loginMsg.textContent = '';
+
+  if (demoMode?.checked) {
+    session = {
+      userId: idVal || 'NUR-101',
+      userName: userNameVal,
+      role: roleVal,
+      shift: shiftType.value,
+      isDemo: true,
+      apiUrl: endpoint
+    };
+    loginCard.classList.add('hidden');
+    appCard.classList.remove('hidden');
+    sessionBar.classList.remove('hidden');
+    userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
+    syncUI();
+    const roleUpper = String(session.role || '').toUpperCase();
+    if (roleUpper === 'ADMINISTRATOR' || roleUpper === 'ADMIN') {
+      switchTab('patients', document.getElementById('tabBtn-patients'));
+    } else if (roleUpper === 'PATIENT') {
+      switchTab('reports', document.getElementById('tabBtn-reports'));
+    } else if (roleUpper === 'NURSE') {
+      const st = typeof getStore === 'function' ? getStore() : null;
+      const pt = st && st.patients ? st.patients[st.activePatientId] : null;
+      if (pt && pt.canEdit === false) {
+        switchTab('reports', document.getElementById('tabBtn-reports'));
+      } else {
+        switchTab('patients', document.getElementById('tabBtn-patients'));
+      }
+    } else {
+      switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    }
+    return;
+  }
+
+  if (!endpoint) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'URL નાખો.';
+    return;
+  }
+  if (!idVal || !pinVal) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'LOG IN ID અને PASSWORD ફરજિયાત છે.';
+    return;
+  }
+
+  loginMsg.classList.remove('hidden');
+  loginMsg.textContent = 'Sheet માં login verify થઈ રહ્યું છે...';
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'login',
+        type: roleVal,
+        loginId: idVal,
+        password: pinVal
+      })
+    });
+    const data = await res.json();
+
+    if (!data || !data.ok || !data.user) {
+      loginMsg.textContent = (data && data.error) || 'LOG IN ID અથવા PASSWORD ખોટો છે.';
+      return;
+    }
+
+    session = {
+      userId: data.user.loginId || idVal,
+      userName: data.user.name || userNameVal,
+      role: data.user.type || roleVal,
+      shift: shiftType.value,
+      isDemo: false,
+      apiUrl: endpoint
+    };
+
+    const stateRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'getState',
+        role: session.role,
+        loginId: session.userId,
+        patientId: session.patientId || ''
+      })
+    });
+    const stateData = await stateRes.json();
+    const st = getStore();
+    if (stateData && stateData.ok && Array.isArray(stateData.patients)) {
+      const allowedIds = new Set();
+      const sheetPatients = {};
+
+      stateData.patients.forEach(p => {
+        const pid = String(p.patientId || '').trim().toUpperCase();
+        if (!pid) return;
+        const ex = st.patients[pid];
+        sheetPatients[pid] = {
+          id: pid,
+          name: p.patientName || ex?.name || pid,
+          ageSex: ex?.ageSex || '—',
+          serviceStartDate: ex?.serviceStartDate || todayIso,
+          doc: ex?.doc || '—',
+          diag: ex?.diag || '—',
+          fields: ex?.fields || BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key),
+          vitalFieldOrder: ex?.vitalFieldOrder || BASE_VITAL_FIELDS.map(f => f.key),
+          customVitalFields: ex?.customVitalFields || [],
+          ioInFields: ex?.ioInFields || [...DEFAULT_IO_IN],
+          ioOutFields: ex?.ioOutFields || [...DEFAULT_IO_OUT],
+          prescribedDrugs: ex?.prescribedDrugs || [],
+          customRoutes: ex?.customRoutes || [],
+          linesConfig: ex?.linesConfig || {},
+          accessStatus: p.accessStatus || 'ACTIVE',
+          canEdit: typeof p.canEdit === 'boolean' ? p.canEdit : true,
+          recordsByDate: ex?.recordsByDate || {}
+        };
+      });
+
+      if (session.role === 'NURSE' && Array.isArray(stateData.nurseStatus)) {
+        stateData.nurseStatus.forEach(row => {
+          if (String(row.nurseId || '').trim().toUpperCase() === session.userId.toUpperCase()) {
+            const pid = String(row.patientId || '').trim().toUpperCase();
+            if (pid) allowedIds.add(pid);
+          }
+        });
+      } else if (session.role === 'PATIENT') {
+        const targetId = String((data.user && data.user.patientId) || session.patientId || '').trim().toUpperCase();
+        if (targetId) allowedIds.add(targetId);
+      }
+
+      if (session.role === 'ADMINISTRATOR') {
+        st.patients = sheetPatients;
+      } else if (session.role === 'PATIENT') {
+        const filtered = {};
+        const targetId = Array.from(allowedIds)[0] || '';
+        if (targetId && sheetPatients[targetId]) {
+          filtered[targetId] = sheetPatients[targetId];
+        }
+        st.patients = filtered;
+        st.activePatientId = targetId;
+      } else {
+        const filtered = {};
+        allowedIds.forEach(pid => {
+          if (sheetPatients[pid]) filtered[pid] = sheetPatients[pid];
+        });
+        st.patients = filtered;
+      }
+
+      const ids = Object.keys(st.patients);
+      if (ids.length) {
+        st.activePatientId = ids[0];
+      } else if (session.role === 'PATIENT') {
+        st.activePatientId = '';
+      }
+      saveStore(st);
+    }
+
+    loginMsg.classList.add('hidden');
+    loginCard.classList.add('hidden');
+    appCard.classList.remove('hidden');
+    sessionBar.classList.remove('hidden');
+    userBadge.textContent = `${formatStaffLabel(session.userId, session.userName)} (${session.role} | ${session.shift})`;
+
+    syncUI();
+
+    const isPatient = session.role === 'PATIENT';
+    const isNurse = session.role === 'NURSE';
+    document.getElementById('tabBtn-patients')?.classList.toggle('hidden', !(session.role === 'ADMINISTRATOR'));
+    const activePt = (typeof getStore === 'function' && getStore().patients)
+      ? getStore().patients[activePatientSelect?.value]
+      : null;
+    const canEditActive = session.role === 'ADMINISTRATOR'
+      ? true
+      : (isNurse ? Boolean(activePt && activePt.canEdit !== false) : false);
+
+    document.querySelectorAll('.edit-btn').forEach(b => { b.disabled = !canEditActive; });
+    if (activePatientSelect) activePatientSelect.disabled = isPatient;
+
+    const patientLockIds = ['tabBtn-patients', 'tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'];
+    patientLockIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = isPatient ? 'none' : '';
+    });
+
+    if (isPatient) {
+      const pid = String((data && data.user && data.user.patientId) || session.patientId || session.userId || '').trim();
+      const stNow = getStore();
+      if (pid) {
+        if (!stNow.patients[pid]) {
+          stNow.patients[pid] = {
+            id: pid,
+            name: (data && data.user && (data.user.patientName || data.user.name)) || pid,
+            ageSex: '—',
+            serviceStartDate: todayIso,
+            doc: '—',
+            diag: '—',
+            fields: BASE_VITAL_FIELDS.filter(f => f.defaultOn).map(f => f.key),
+            vitalFieldOrder: BASE_VITAL_FIELDS.map(f => f.key),
+            customVitalFields: [],
+            ioInFields: [...DEFAULT_IO_IN],
+            ioOutFields: [...DEFAULT_IO_OUT],
+            recordsByDate: {}
+          };
+        }
+        stNow.patients = { [pid]: stNow.patients[pid] };
+        stNow.activePatientId = pid;
+        saveStore(stNow);
+      }
+
+      syncUI();
+
+      ['tabBtn-patients', 'tabBtn-vitals', 'tabBtn-io', 'tabBtn-drugs', 'tabBtn-notes'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) { b.classList.add('hidden'); b.style.display = 'none'; }
+      });
+
+      const reportBtn = document.getElementById('tabBtn-reports');
+      if (reportBtn) {
+        reportBtn.classList.remove('hidden');
+        reportBtn.style.display = '';
+        switchTab('reports', reportBtn);
+      }
+
+      document.querySelectorAll('#appCard input, #appCard select, #appCard textarea, #appCard button').forEach(el => {
+        if (el.id === 'tabBtn-reports' || el.textContent.includes('Logout') || el.textContent.includes('Print')) return;
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.readOnly = true;
+        if (el.tagName === 'BUTTON' || el.tagName === 'SELECT') el.disabled = true;
+      });
+    } else if (isNurse) {
+      switchTab('vitals', document.getElementById('tabBtn-vitals'));
+    }
+  } catch (err) {
+    loginMsg.classList.remove('hidden');
+    loginMsg.textContent = 'Sheet connect nathi thayu: ' + (err && err.message ? err.message : err);
+  }
 }
 
 function createOrUpdatePatient() {

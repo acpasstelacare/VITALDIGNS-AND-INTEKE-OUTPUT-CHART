@@ -3791,27 +3791,25 @@ const forceNursePatientAccess = () => {
   const badge = (document.getElementById('userBadge')?.textContent || '').toUpperCase();
   const sessRole = String((typeof session !== 'undefined' && session && session.role) || '').toUpperCase();
   if (sessRole !== 'NURSE' && !badge.includes('NURSE')) return;
+  if (window.__nurseTab0Observer) {
+    window.__nurseTab0Observer.disconnect();
+    window.__nurseTab0Observer = null;
+  }
   const b = document.getElementById('tabBtn-patients');
-  if (b) {
+  if (b && (b.classList.contains('hidden') || b.style.display === 'none')) {
     b.classList.remove('hidden');
     b.style.removeProperty('display');
     b.disabled = false;
     b.removeAttribute('aria-disabled');
   }
   const cfg = document.getElementById('patientChartConfigBox');
-  if (cfg) {
+  if (cfg && (cfg.classList.contains('hidden') || cfg.style.display === 'none')) {
     cfg.classList.remove('hidden');
     cfg.style.removeProperty('display');
   }
 };
-forceNursePatientAccess();
-setTimeout(forceNursePatientAccess, 400);
-setTimeout(forceNursePatientAccess, 1200);
-if (!window.__nurseTab0Observer) {
-  window.__nurseTab0Observer = new MutationObserver(() => forceNursePatientAccess());
-  const tabBtn = document.getElementById('tabBtn-patients');
-  if (tabBtn) window.__nurseTab0Observer.observe(tabBtn, { attributes: true, attributeFilter: ['class', 'style'] });
-}
+setTimeout(forceNursePatientAccess, 500);
+setTimeout(forceNursePatientAccess, 1500);
   setTimeout(runPatientLockOnce, 250);
 })();
     

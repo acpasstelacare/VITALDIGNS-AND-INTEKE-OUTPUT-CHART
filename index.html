@@ -3790,40 +3790,61 @@ window.__patientWasLocked = true;
 window.__mountNurseTab0 = () => {
   const txt = (document.body?.innerText || '').toUpperCase();
   if (!txt.includes('(NURSE')) return;
+
+  const clone = document.getElementById('nurseTab0Clone');
+  if (clone) clone.remove();
+
   const orig = document.getElementById('tabBtn-patients');
-  const cfg = document.getElementById('patientChartConfigBox');
+  const bar = orig?.parentElement || document.querySelector('.tabs');
   if (orig) {
     orig.classList.remove('hidden');
     orig.style.setProperty('display', 'inline-flex', 'important');
     orig.disabled = false;
     orig.removeAttribute('aria-disabled');
+    orig.onclick = () => {
+      if (typeof switchTab === 'function') switchTab('patients', orig);
+      window.__mountNurseTab0();
+    };
+  } else if (bar) {
+    const btn = document.createElement('button');
+    btn.id = 'tabBtn-patients';
+    btn.type = 'button';
+    btn.textContent = '0. Patient Creation';
+    btn.className = bar.querySelector('button')?.className || '';
+    btn.onclick = () => {
+      if (typeof switchTab === 'function') switchTab('patients', btn);
+      window.__mountNurseTab0();
+    };
+    bar.prepend(btn);
   }
+
+  const cfg = document.getElementById('patientChartConfigBox');
   if (cfg) {
     cfg.classList.remove('hidden');
     cfg.style.removeProperty('display');
   }
-  const bar = orig?.parentElement || document.querySelector('.tabs');
-  if (bar && !document.getElementById('nurseTab0Clone')) {
-    const refBtn = orig || bar.querySelector('button');
-    const clone = document.createElement('button');
-    clone.id = 'nurseTab0Clone';
-    clone.type = 'button';
-    clone.textContent = '0. Patient Creation';
-    clone.className = refBtn?.className || '';
-    clone.onclick = () => {
-      if (orig) orig.click();
-      if (typeof switchTab === 'function') switchTab('patients', orig || clone);
-      if (cfg) { cfg.classList.remove('hidden'); cfg.style.removeProperty('display'); }
-    };
-    bar.prepend(clone);
+
+  const tabPanel = document.getElementById('tab-patients') || document.getElementById('patientsTab') || cfg?.parentElement;
+  if (tabPanel) {
+    [...tabPanel.children].forEach((el) => {
+      if (el.id === 'patientChartConfigBox' || el.contains(cfg)) return;
+      const label = (el.textContent || '').toLowerCase();
+      if (label.includes('patient creation') || label.includes('new patient') || label.includes('add patient')) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
   }
 };
-let __nurseMountTries = 0;
-const __nurseMountTimer = setInterval(() => {
+
+window.__mountNurseTab0();
+document.addEventListener('DOMContentLoaded', () => {
   window.__mountNurseTab0();
-  if (document.getElementById('nurseTab0Clone') || ++__nurseMountTries >= 12) clearInterval(__nurseMountTimer);
-}, 500);
-document.addEventListener('click', () => setTimeout(window.__mountNurseTab0, 50), true);
+  requestAnimationFrame(window.__mountNurseTab0);
+});
+window.addEventListener('load', () => {
+  window.__mountNurseTab0();
+  setTimeout(window.__mountNurseTab0, 300);
+});
   setTimeout(runPatientLockOnce, 250);
 })();
     

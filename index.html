@@ -2233,13 +2233,13 @@ const apiEndpoint = (typeof session !== 'undefined' && session && session.apiUrl
 
       if (!isDemo && apiEndpoint) {
         fetch(apiEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'savePatient',
-            patientId: id,
-            patientName: name
-          })
+         body: JSON.stringify({
+          action: 'savePatient',
+          patientId: id,
+          patientName: name,
+          ageSex: st.patients[id].ageSex || '',
+          startDate: st.patients[id].serviceStartDate || startDate || '',
+          diagnosis: st.patients[id].diag || ''
         })
           .then(r => r.json())
           .then(res => {

@@ -3787,19 +3787,43 @@ window.__patientWasLocked = true;
       subtree: true
     });
   }
-window.__unhideNurseTab0 = () => {
-  const b = document.getElementById('tabBtn-patients');
+window.__mountNurseTab0 = () => {
+  const txt = (document.body?.innerText || '').toUpperCase();
+  if (!txt.includes('(NURSE')) return;
+  const orig = document.getElementById('tabBtn-patients');
   const cfg = document.getElementById('patientChartConfigBox');
-  const headerText = (document.body?.innerText || '').toUpperCase();
-  if (!b || !headerText.includes('(NURSE')) return;
-  b.classList.remove('hidden');
-  b.style.setProperty('display', 'inline-flex', 'important');
-  b.disabled = false;
-  b.removeAttribute('aria-disabled');
-  if (cfg) { cfg.classList.remove('hidden'); cfg.style.removeProperty('display'); }
+  if (orig) {
+    orig.classList.remove('hidden');
+    orig.style.setProperty('display', 'inline-flex', 'important');
+    orig.disabled = false;
+    orig.removeAttribute('aria-disabled');
+  }
+  if (cfg) {
+    cfg.classList.remove('hidden');
+    cfg.style.removeProperty('display');
+  }
+  const bar = orig?.parentElement || document.querySelector('.tabs');
+  if (bar && !document.getElementById('nurseTab0Clone')) {
+    const refBtn = orig || bar.querySelector('button');
+    const clone = document.createElement('button');
+    clone.id = 'nurseTab0Clone';
+    clone.type = 'button';
+    clone.textContent = '0. Patient Creation';
+    clone.className = refBtn?.className || '';
+    clone.onclick = () => {
+      if (orig) orig.click();
+      if (typeof switchTab === 'function') switchTab('patients', orig || clone);
+      if (cfg) { cfg.classList.remove('hidden'); cfg.style.removeProperty('display'); }
+    };
+    bar.prepend(clone);
+  }
 };
-setTimeout(window.__unhideNurseTab0, 400);
-setTimeout(window.__unhideNurseTab0, 1500);
+let __nurseMountTries = 0;
+const __nurseMountTimer = setInterval(() => {
+  window.__mountNurseTab0();
+  if (document.getElementById('nurseTab0Clone') || ++__nurseMountTries >= 12) clearInterval(__nurseMountTimer);
+}, 500);
+document.addEventListener('click', () => setTimeout(window.__mountNurseTab0, 50), true);
   setTimeout(runPatientLockOnce, 250);
 })();
     

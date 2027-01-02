@@ -2124,75 +2124,68 @@ document.querySelector('#patientsListTable tbody').innerHTML = Object.values(st.
   applyPatientTabAccess(ptId);
 }
   function applyPatientTabAccess(patientId) {
-      const st = typeof getStore === 'function' ? getStore() : null;
-      const pid = patientId || (st && st.activePatientId) || '';
-      const pt = st && st.patients ? st.patients[pid] : null;
-      const role = (typeof session !== 'undefined' && session && session.role) ? String(session.role).toUpperCase() : '';
-      const isNurseInactive = Boolean(role === 'NURSE' && pt && pt.canEdit === false);
+  const st = typeof getStore === 'function' ? getStore() : null;
+  const pid = patientId || (st && st.activePatientId) || '';
+  const pt = st && st.patients ? st.patients[pid] : null;
+  const role = (typeof session !== 'undefined' && session && session.role)
+    ? String(session.role).toUpperCase()
+    : '';
+  const isNurseInactive = Boolean(role === 'NURSE' && pt && pt.canEdit === false);
+  const isAdmin = role === 'ADMIN' || role === 'ADMINISTRATOR';
+  const isPatient = role === 'PATIENT';
 
-      const tabIds = [
-        'tabBtn-patients',
-        'tabBtn-vitals',
-        'tabBtn-io',
-        'tabBtn-drugs',
-        'tabBtn-notes',
-        'tabBtn-reports'
-      ];
+  const tabIds = [
+    'tabBtn-patients',
+    'tabBtn-vitals',
+    'tabBtn-io',
+    'tabBtn-drugs',
+    'tabBtn-notes',
+    'tabBtn-reports'
+  ];
 
-      tabIds.forEach(id => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        if (role === 'ADMIN' || role === 'ADMINISTRATOR') {
-          btn.style.display = (id === 'tabBtn-patients' || id === 'tabBtn-reports') ? '' : 'none';
-        } else if (isNurseInactive) {
-          btn.style.display = (id === 'tabBtn-reports') ? '' : 'none';
-       
-        } else {
-          btn.style.display = '';
-        }
-      });
+  tabIds.forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.remove('hidden');
 
-      const msgEl = document.getElementById('appMsg');
-      if (role === 'ADMIN' || role === 'ADMINISTRATOR') {
-        const patBtn = document.getElementById('tabBtn-patients');
-        if (typeof switchTab === 'function' && patBtn) {
-          switchTab('patients', patBtn);
-        }
-        const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.setProperty('display', 'none', 'important');
-        if (msgEl) {
-          msgEl.textContent = 'ADMIN mode: Patient Creation & Report Calendar only.';
-        }
-      } else if (isNurseInactive) {
-        const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.removeProperty('display');
-        const reportBtn = document.getElementById('tabBtn-reports');
-        if (typeof switchTab === 'function' && reportBtn) {
-          switchTab('reports', reportBtn);
-        }
-        if (msgEl) {
-          msgEl.textContent = 'INACTIVE patient: માત્ર 5. Report Calendar (Read-Only) ઉપલબ્ધ છે.';
-        }
-      } else {
-        const chartCfg = document.getElementById('patientChartConfigBox');
-        if (chartCfg) chartCfg.style.removeProperty('display');
-        if (msgEl && msgEl.textContent.includes('INACTIVE patient:')) {
-          msgEl.textContent = 'Ready';
-        }
-      }
-if (role === 'NURSE') {
-  const patBtn = document.getElementById('tabBtn-patients');
-  if (patBtn) {
-    patBtn.classList.remove('hidden');
-    patBtn.style.removeProperty('display');
+    if (isAdmin) {
+      btn.style.display = (id === 'tabBtn-patients' || id === 'tabBtn-reports') ? '' : 'none';
+    } else if (isPatient || isNurseInactive) {
+      btn.style.display = (id === 'tabBtn-reports') ? '' : 'none';
+    } else {
+      btn.style.display = '';
+    }
+  });
+
+  const detailsBox = document.getElementById('patientDetailsBox');
+  const chartCfg = document.getElementById('patientChartConfigBox');
+  const msgEl = document.getElementById('appMsg');
+
+  if (isAdmin) {
+    if (detailsBox) {
+      detailsBox.classList.remove('hidden');
+      detailsBox.style.removeProperty('display');
+    }
+    if (chartCfg) {
+      chartCfg.style.setProperty('display', 'none', 'important');
+    }
+    if (msgEl) msgEl.textContent = 'ADMIN mode: Patient Creation & Report Calendar only.';
+  } else if (isPatient || isNurseInactive) {
+    if (detailsBox) detailsBox.style.setProperty('display', 'none', 'important');
+    if (chartCfg) chartCfg.style.setProperty('display', 'none', 'important');
+    if (msgEl) msgEl.textContent = 'INACTIVE / READ-ONLY: માત્ર 5. Report Calendar ઉપલબ્ધ છે.';
+  } else if (role === 'NURSE') {
+    if (detailsBox) detailsBox.style.setProperty('display', 'none', 'important');
+    if (chartCfg) {
+      chartCfg.classList.remove('hidden');
+      chartCfg.style.removeProperty('display');
+    }
+    if (msgEl && msgEl.textContent.includes('INACTIVE')) msgEl.textContent = 'Ready';
+  } else {
+    if (detailsBox) detailsBox.style.removeProperty('display');
+    if (chartCfg) chartCfg.style.removeProperty('display');
   }
-  const cfgBox = document.getElementById('patientChartConfigBox');
-  if (cfgBox) {
-    cfgBox.classList.remove('hidden');
-    cfgBox.style.removeProperty('display');
-  }
-} 
-  }
+}
 function openPatientChart(ptId) {
   switchActivePatient(ptId);
   switchTab('patients', document.getElementById('tabBtn-patients'));

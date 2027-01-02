@@ -2295,15 +2295,7 @@ function saveFieldsForActivePatient() {
 function createOrUpdatePatient() {
   saveFieldsForActivePatient();
 }
-```[cite: 10]
 
----
-
-### 2. `login()` (આખું function બદલો)
-
-`async function login()` થી શરૂ કરીને `function lockPatientSingleView(` ની તરત ઉપરના `}` સુધી select કરી આનાથી replace કરો:
-
-```javascript
 async function login() {
   const endpoint = (apiUrl?.value || '').trim();
   const idVal = (userId?.value || '').trim();
